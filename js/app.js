@@ -1,0 +1,195 @@
+/* Passa Tempo — app shell: game registry, navigation, storage, helpers. */
+(function () {
+  'use strict';
+
+  const games = [];
+  let current = null; // { game, cleanup }
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+
+  function el(tag, attrs = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === 'class') node.className = v;
+      else if (k === 'html') node.innerHTML = v;
+      else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, v === true ? '' : v);
+    }
+    for (const c of children.flat()) {
+      if (c == null || c === false) continue;
+      node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    }
+    return node;
+  }
+
+  const store = {
+    get(key, fallback = null) {
+      try {
+        const raw = localStorage.getItem('pt:' + key);
+        return raw == null ? fallback : JSON.parse(raw);
+      } catch (e) { return fallback; }
+    },
+    set(key, value) {
+      try { localStorage.setItem('pt:' + key, JSON.stringify(value)); } catch (e) { /* full or blocked */ }
+    },
+    del(key) { try { localStorage.removeItem('pt:' + key); } catch (e) {} },
+  };
+
+  /** Records a best value. lowerIsBetter for times/moves. Returns true if it is a new record. */
+  function record(key, value, lowerIsBetter = false) {
+    const prev = store.get('best:' + key);
+    const better = prev == null || (lowerIsBetter ? value < prev : value > prev);
+    if (better) store.set('best:' + key, value);
+    return better;
+  }
+  const best = (key) => store.get('best:' + key);
+
+  let toastTimer;
+  function toast(msg, ms = 1800) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+  }
+
+  function buzz(ms = 15) {
+    if (navigator.vibrate && store.get('vibrate', true)) navigator.vibrate(ms);
+  }
+
+  function fmtTime(sec) {
+    sec = Math.floor(sec);
+    const m = Math.floor(sec / 60), s = sec % 60;
+    if (m >= 60) return Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0');
+    return m + ':' + String(s).padStart(2, '0');
+  }
+
+  /** Calls cb('up'|'down'|'left'|'right') on swipes over target. Returns a detach function. */
+  function onSwipe(target, cb, min = 24) {
+    let sx = 0, sy = 0, active = false;
+    const down = (e) => { active = true; sx = e.clientX; sy = e.clientY; };
+    const up = (e) => {
+      if (!active) return;
+      active = false;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < min) return;
+      if (Math.abs(dx) > Math.abs(dy)) cb(dx > 0 ? 'right' : 'left');
+      else cb(dy > 0 ? 'down' : 'up');
+    };
+    const cancel = () => { active = false; };
+    target.addEventListener('pointerdown', down);
+    target.addEventListener('pointerup', up);
+    target.addEventListener('pointercancel', cancel);
+    return () => {
+      target.removeEventListener('pointerdown', down);
+      target.removeEventListener('pointerup', up);
+      target.removeEventListener('pointercancel', cancel);
+    };
+  }
+
+  /** Keyboard listener that auto-detaches when the game is closed. */
+  function onKey(handler) {
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function overlay(stage, title, text, buttons) {
+    const o = el('div', { class: 'overlay' },
+      el('h2', {}, title),
+      text ? el('p', {}, text) : null,
+      el('div', { class: 'bar', style: 'justify-content:center' },
+        buttons.map(([label, fn, primary]) =>
+          el('button', { class: 'btn' + (primary ? ' primary' : ''), onclick: () => { o.remove(); fn(); } }, label))));
+    stage.append(o);
+    return o;
+  }
+
+  function setStatus(text) { $('#status').textContent = text || ''; }
+
+  function register(game) { games.push(game); }
+
+  function renderHome() {
+    document.title = 'Passa Tempo';
+    $('#title').textContent = 'Passa Tempo';
+    $('#back').hidden = true;
+    setStatus('');
+    const view = $('#view');
+    view.innerHTML = '';
+    view.append(
+      el('p', { class: 'home-intro' }, 'Escolha um jogo. Tudo funciona sem internet e o progresso fica salvo no aparelho.'),
+      el('div', { class: 'grid-games' },
+        games.map((g) => {
+          const b = g.bestLabel ? g.bestLabel() : null;
+          return el('button', { class: 'card', onclick: () => { location.hash = g.id; } },
+            el('span', { class: 'emoji' }, g.emoji),
+            el('span', { class: 'name' }, g.name),
+            el('span', { class: 'desc' }, g.desc),
+            b ? el('span', { class: 'best' }, '🏆 ' + b) : null);
+        })),
+      el('p', { class: 'offline-note', id: 'offline-note' }, offlineText()));
+  }
+
+  let offlineReady = false;
+  function offlineText() {
+    if (!('serviceWorker' in navigator)) return 'Este navegador não suporta modo offline.';
+    return offlineReady
+      ? '✓ Pronto para jogar offline. Dica: adicione à tela inicial.'
+      : 'Preparando modo offline…';
+  }
+  function refreshOfflineNote() {
+    const n = $('#offline-note');
+    if (n) { n.textContent = offlineText(); n.classList.toggle('ok', offlineReady); }
+  }
+
+  function openGame(game) {
+    const view = $('#view');
+    view.innerHTML = '';
+    document.title = game.name + ' · Passa Tempo';
+    $('#title').textContent = game.emoji + ' ' + game.name;
+    $('#back').hidden = false;
+    setStatus('');
+    window.scrollTo(0, 0);
+    const cleanups = [];
+    const ctx = { el, store, record, best, toast, buzz, fmtTime, shuffle, overlay, setStatus,
+      onSwipe: (t, cb, m) => cleanups.push(onSwipe(t, cb, m)),
+      onKey: (h) => cleanups.push(onKey(h)),
+      onCleanup: (fn) => cleanups.push(fn),
+      interval: (fn, ms) => { const id = setInterval(fn, ms); cleanups.push(() => clearInterval(id)); return id; },
+    };
+    game.mount(view, ctx);
+    current = { game, cleanup: () => cleanups.forEach((fn) => { try { fn(); } catch (e) { console.error(e); } }) };
+  }
+
+  function route() {
+    if (current) { current.cleanup(); current = null; }
+    const id = location.hash.slice(1);
+    const game = games.find((g) => g.id === id);
+    if (game) openGame(game); else renderHome();
+  }
+
+  function start() {
+    $('#back').addEventListener('click', () => {
+      if (history.length > 1 && location.hash) history.back(); else location.hash = '';
+    });
+    window.addEventListener('hashchange', route);
+    route();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+        offlineReady = true;
+        refreshOfflineNote();
+      }).catch((e) => console.warn('SW failed', e));
+    }
+  }
+
+  window.PT = { register, start, el, store };
+})();

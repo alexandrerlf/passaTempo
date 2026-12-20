@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Passa Tempo</title>
+  <meta name="description" content="Jogos offline para fazer o tempo passar.">
+  <meta name="theme-color" content="#14121f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Passa Tempo">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-btn" id="back" aria-label="Voltar" hidden>‹</button>
+    <h1 id="title">Passa Tempo</h1>
+    <span class="topbar-right" id="status"></span>
+  </header>
+
+  <main id="view"></main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/app.js"></script>
+  <script src="js/games/snake.js"></script>
+  <script src="js/games/mines.js"></script>
+  <script src="js/games/sudoku.js"></script>
+  <script src="js/games/merge.js"></script>
+  <script src="js/games/memory.js"></script>
+  <script src="js/games/hangman.js"></script>
+  <script src="js/games/connect4.js"></script>
+  <script src="js/games/solitaire.js"></script>
+  <script src="js/games/slide.js"></script>
+  <script>PT.start();</script>
+</body>
+</html>
