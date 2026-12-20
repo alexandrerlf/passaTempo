@@ -15,6 +15,8 @@ Jogos offline para fazer o tempo passar (avião, metrô, fila). É um PWA: abra 
 | 🟡 Lig 4 | Contra o computador (3 níveis) ou com um amigo. |
 | ♠️ Paciência | Klondike, virar 1 ou 3, toque para mover, desfazer e dica. |
 | 🧩 Deslizante | Quebra-cabeça de 3×3, 4×4 ou 5×5. |
+| ♟️ Xadrez | Regras completas, contra o computador (3 níveis) ou 2 jogadores. |
+| ⚪ Damas | Regras brasileiras (captura obrigatória, lei da maioria, dama voadora). |
 
 Recordes e jogos em andamento ficam no `localStorage` do aparelho.
 
