@@ -113,6 +113,30 @@
     return o;
   }
 
+  /**
+   * Canvas layer behind a board's tap targets. Android's forced dark mode recolors DOM text and
+   * backgrounds (black chess pieces turned white) but leaves canvas pixels alone, so boards draw here.
+   * draw(fn) sizes the canvas to the host and calls fn(g, cellSizeInCanvasPixels, dpr).
+   */
+  function boardCanvas(host, cols = 8) {
+    const cv = el('canvas', { class: 'board-cv', 'aria-hidden': 'true' });
+    host.prepend(cv);
+    const g = cv.getContext('2d');
+    let last = null;
+    const draw = (fn) => {
+      if (fn) last = fn;
+      if (!last) return;
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.round(host.clientWidth * dpr), h = Math.round(host.clientHeight * dpr);
+      if (!w || !h) { requestAnimationFrame(() => draw()); return; }
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, w, h);
+      last(g, w / cols, dpr);
+    };
+    return { draw };
+  }
+
   function setStatus(text) { $('#status').textContent = text || ''; }
 
   function register(game) { games.push(game); }
@@ -159,7 +183,13 @@
     setStatus('');
     window.scrollTo(0, 0);
     const cleanups = [];
-    const ctx = { el, store, record, best, toast, buzz, fmtTime, shuffle, overlay, setStatus,
+    const ctx = { el, store, record, boardCanvas: (host, cols) => {
+        const bc = boardCanvas(host, cols);
+        const onResize = () => bc.draw();
+        window.addEventListener('resize', onResize);
+        cleanups.push(() => window.removeEventListener('resize', onResize));
+        return bc;
+      }, best, toast, buzz, fmtTime, shuffle, overlay, setStatus,
       onSwipe: (t, cb, m) => cleanups.push(onSwipe(t, cb, m)),
       onKey: (h) => cleanups.push(onKey(h)),
       onCleanup: (fn) => cleanups.push(fn),

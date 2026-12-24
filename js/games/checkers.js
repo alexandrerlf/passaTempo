@@ -190,11 +190,8 @@ PT.register({
       el('div', { class: 'tools' }, undoBtn, el('button', { class: 'btn', onclick: () => askNew(G.mode, G.human) }, 'Novo jogo')),
       el('p', { class: 'help' }, 'Captura é obrigatória e vale a jogada que come mais peças. Peças comem para trás; a dama anda várias casas. Brancas começam.'));
 
-    const squares = [];
-    for (let i = 0; i < 64; i++) {
-      const q = el('button', { class: 'sq', onclick: () => tap(i) });
-      squares.push(q); boardEl.append(q);
-    }
+    for (let i = 0; i < 64; i++) boardEl.append(el('button', { class: 'sq', 'aria-label': 'casa ' + (i + 1), onclick: () => tap(i) }));
+    const boardCv = ctx.boardCanvas(boardEl);
 
     const cur = () => G.states[G.states.length - 1];
     const vsPC = () => G.mode !== '2p';
@@ -305,13 +302,44 @@ PT.register({
       const last = G.moves[G.moves.length - 1];
       const lastSet = new Set(last && !path.length ? [last.path[0], last.path[last.path.length - 1]] : []);
       const pathSet = new Set(path.slice(1));
-      for (let i = 0; i < 64; i++) {
-        const s = sqAt(i), [r, c] = RC(s), p = st.b[s];
-        const q = squares[i];
-        q.className = 'sq ' + ((r + c) % 2 ? 'dk' : 'lt') +
-          (path[0] === s ? ' sel' : '') + (lastSet.has(s) ? ' last' : '') + (pathSet.has(s) ? ' path' : '') + (nexts.has(s) ? ' dot' : '');
-        q.innerHTML = p ? `<span class="pce ${side(p)}${movable.has(s) ? ' must' : ''}">${isKing(p) ? '♛' : ''}</span>` : '';
-      }
+      boardCv.draw((g, cell) => {
+        for (let i = 0; i < 64; i++) {
+          const s = sqAt(i), [r, c] = RC(s), p = st.b[s];
+          const x = (i & 7) * cell, y = (i >> 3) * cell, cx = x + cell / 2, cy = y + cell / 2;
+          const dark = (r + c) % 2 === 1;
+          g.fillStyle = path[0] === s ? '#5ee0c1' : lastSet.has(s) && dark ? '#8a6fc0' : dark ? '#5b4fa0' : '#e9e2f7';
+          g.fillRect(x, y, cell + 0.5, cell + 0.5);
+          if (pathSet.has(s)) {
+            g.strokeStyle = '#5ee0c1'; g.lineWidth = cell * 0.07;
+            g.strokeRect(x + g.lineWidth / 2, y + g.lineWidth / 2, cell - g.lineWidth, cell - g.lineWidth);
+          }
+          if (p) {
+            const white = side(p) === 'w', rad = cell * 0.39;
+            // thickness/shadow
+            g.fillStyle = white ? '#8c8270' : '#5e0d18';
+            g.beginPath(); g.arc(cx, cy + cell * 0.05, rad, 0, Math.PI * 2); g.fill();
+            const grad = g.createRadialGradient(cx - rad * 0.3, cy - rad * 0.35, rad * 0.1, cx, cy, rad);
+            if (white) { grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.6, '#e7e0d2'); grad.addColorStop(1, '#b9ae98'); }
+            else { grad.addColorStop(0, '#ff8b98'); grad.addColorStop(0.6, '#d4283a'); grad.addColorStop(1, '#8e1525'); }
+            g.fillStyle = grad;
+            g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.fill();
+            if (isKing(p)) {
+              g.fillStyle = white ? '#b8860b' : '#ffd54a';
+              g.font = `${Math.round(cell * 0.46)}px "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif`;
+              g.textAlign = 'center'; g.textBaseline = 'middle';
+              g.fillText('♛\uFE0E', cx, cy + cell * 0.02);
+            }
+            if (movable.has(s)) {
+              g.strokeStyle = '#5ee0c1'; g.lineWidth = cell * 0.06;
+              g.beginPath(); g.arc(cx, cy, rad + cell * 0.07, 0, Math.PI * 2); g.stroke();
+            }
+          }
+          if (nexts.has(s)) {
+            g.fillStyle = 'rgba(94,224,193,.8)';
+            g.beginPath(); g.arc(cx, cy, cell * 0.15, 0, Math.PI * 2); g.fill();
+          }
+        }
+      });
       const cnt = (x) => st.b.filter((p) => side(p) === x).length;
       countEl.textContent = `⚪ ${cnt('w')} · 🔴 ${cnt('b')}`;
       let msg;

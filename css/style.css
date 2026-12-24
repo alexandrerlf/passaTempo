@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark; /* already dark: stops Android's auto dark mode from recoloring boards and pieces */
   --bg: #14121f;
   --panel: #1f1c30;
   --panel-2: #2a2640;
@@ -516,7 +517,16 @@ main {
   border-radius: 8px;
   overflow: hidden;
   border: 3px solid #2a2640;
+  position: relative;
 }
+.board8 .board-cv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.board8 .sq { background: transparent !important; z-index: 1; }
 .board8 .sq {
   border: 0;
   padding: 0;
@@ -526,38 +536,6 @@ main {
   justify-content: center;
   aspect-ratio: 1;
 }
-.board8 .lt { background: #d9d2ee; }
-.board8 .dk { background: #7d70b4; }
-.board8 .last.lt { background: #f0dc8c; }
-.board8 .last.dk { background: #c9ab5c; }
-.board8 .sel { background: #5ee0c1 !important; }
-.board8 .check { background: radial-gradient(circle, #ff6b7a 0 45%, #b83347 75%) !important; }
-.board8 .dot::after {
-  content: '';
-  width: 30%;
-  height: 30%;
-  border-radius: 50%;
-  background: rgba(20, 18, 31, .35);
-  position: absolute;
-}
-.board8 .cap::after {
-  content: '';
-  position: absolute;
-  inset: 4%;
-  border-radius: 50%;
-  border: 4px solid rgba(20, 18, 31, .35);
-}
-.board8 .cf, .board8 .cr {
-  position: absolute;
-  font-style: normal;
-  font-size: 9px;
-  font-weight: 700;
-  color: rgba(20, 18, 31, .55);
-  pointer-events: none;
-}
-.board8 .cf { right: 2px; bottom: 1px; }
-.board8 .cr { left: 2px; top: 1px; }
-
 .chess .pc {
   font-size: min(9.5vw, 46px);
   line-height: 1;
@@ -583,25 +561,3 @@ main {
 }
 .caps b { color: var(--accent); letter-spacing: 0; font-size: .85rem; font-family: system-ui, sans-serif; }
 .caps .pc.b { -webkit-text-stroke: .6px #a49fc0; color: #1c1830; }
-
-/* damas */
-.checkers .lt { background: #e9e2f7; }
-.checkers .dk { background: #5b4fa0; }
-.checkers .last.dk { background: #8a6fc0; }
-.checkers .pce {
-  width: 78%;
-  height: 78%;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: min(5.5vw, 26px);
-  pointer-events: none;
-  position: relative;
-  z-index: 1;
-}
-.checkers .pce.w { background: radial-gradient(circle at 35% 30%, #fff, #e7e0d2 60%, #b9ae98); box-shadow: 0 3px 0 #8c8270; color: #b8860b; }
-.checkers .pce.b { background: radial-gradient(circle at 35% 30%, #ff8b98, #d4283a 60%, #8e1525); box-shadow: 0 3px 0 #5e0d18; color: #ffd54a; }
-.checkers .pce.must { outline: 3px solid var(--accent-2); outline-offset: 2px; }
-.checkers .dot::after { background: rgba(94, 224, 193, .7); }
-.checkers .path { box-shadow: inset 0 0 0 3px var(--accent-2); }

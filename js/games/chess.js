@@ -257,11 +257,8 @@ PT.register({
       stage,
       el('div', { class: 'tools' }, undoBtn, el('button', { class: 'btn', onclick: () => askNew(G.mode, G.human) }, 'Novo jogo')));
 
-    const squares = [];
-    for (let i = 0; i < 64; i++) {
-      const b = el('button', { class: 'sq', onclick: () => tap(i) });
-      squares.push(b); boardEl.append(b);
-    }
+    for (let i = 0; i < 64; i++) boardEl.append(el('button', { class: 'sq', 'aria-label': 'casa ' + (i + 1), onclick: () => tap(i) }));
+    const boardCv = ctx.boardCanvas(boardEl);
 
     const cur = () => G.states[G.states.length - 1];
     const vsPC = () => G.mode !== '2p';
@@ -387,19 +384,53 @@ PT.register({
       const last = G.moves[G.moves.length - 1];
       const targets = sel >= 0 ? new Set(legal(st).filter((m) => m.from === sel).map((m) => m.to)) : new Set();
       const chk = inCheck(st) ? kingSq(st.b, st.turn) : -1;
-      for (let i = 0; i < 64; i++) {
-        const s = sqAt(i), [r, c] = RC(s), p = st.b[s];
-        const q = squares[i];
-        q.className = 'sq ' + ((r + c) % 2 ? 'dk' : 'lt') +
-          (s === sel ? ' sel' : '') + (last && (s === last.from || s === last.to) ? ' last' : '') +
-          (s === chk ? ' check' : '') + (targets.has(s) ? (p ? ' cap' : ' dot') : '');
-        q.innerHTML = p ? `<span class="pc ${colorOf(p)}">${GLYPH[p.toUpperCase()]}\uFE0E</span>` : '';
-        // coordinates on the edges
-        const fileLbl = (flipped() ? i >> 3 === 7 : i >> 3 === 7) ? 'abcdefgh'[c] : '';
-        const rankLbl = (i & 7) === 0 ? String(8 - r) : '';
-        if (fileLbl) q.insertAdjacentHTML('beforeend', `<i class="cf">${fileLbl}</i>`);
-        if (rankLbl) q.insertAdjacentHTML('beforeend', `<i class="cr">${rankLbl}</i>`);
-      }
+      boardCv.draw((g, cell, dpr) => {
+        const font = (px, bold) => `${bold ? '700 ' : ''}${px}px "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif`;
+        g.textAlign = 'center';
+        for (let i = 0; i < 64; i++) {
+          const s = sqAt(i), [r, c] = RC(s), p = st.b[s];
+          const x = (i & 7) * cell, y = (i >> 3) * cell, cx = x + cell / 2, cy = y + cell / 2;
+          const dark = (r + c) % 2 === 1, isLast = last && (s === last.from || s === last.to);
+          g.fillStyle = s === sel ? '#5ee0c1' : isLast ? (dark ? '#c9ab5c' : '#f0dc8c') : (dark ? '#7d70b4' : '#d9d2ee');
+          g.fillRect(x, y, cell + 0.5, cell + 0.5);
+          if (s === chk) {
+            const grad = g.createRadialGradient(cx, cy, 0, cx, cy, cell * 0.6);
+            grad.addColorStop(0, '#ff6b7a'); grad.addColorStop(0.55, '#ff6b7a'); grad.addColorStop(1, '#b83347');
+            g.fillStyle = grad; g.fillRect(x, y, cell, cell);
+          }
+          // coordinates along the bottom row and left column
+          g.fillStyle = 'rgba(20,18,31,.55)';
+          g.font = font(Math.round(9 * dpr), true);
+          g.textBaseline = 'alphabetic';
+          if (i >> 3 === 7) g.fillText('abcdefgh'[c], x + cell - 5 * dpr, y + cell - 2 * dpr);
+          if ((i & 7) === 0) g.fillText(String(8 - r), x + 5 * dpr, y + 10 * dpr);
+          if (p) {
+            const white = colorOf(p) === 'w';
+            g.font = font(Math.round(cell * 0.8));
+            g.textBaseline = 'middle';
+            g.lineJoin = 'round';
+            const ty = cy + cell * 0.04, glyph = GLYPH[p.toUpperCase()] + '\uFE0E';
+            if (white) {
+              g.lineWidth = Math.max(2, cell * 0.06);
+              g.strokeStyle = '#1c1830';
+              g.strokeText(glyph, cx, ty);
+              g.fillStyle = '#ffffff';
+            } else {
+              g.lineWidth = Math.max(1, cell * 0.025);
+              g.strokeStyle = 'rgba(255,255,255,.35)';
+              g.strokeText(glyph, cx, ty);
+              g.fillStyle = '#1c1830';
+            }
+            g.fillText(glyph, cx, ty);
+          }
+          if (targets.has(s)) {
+            g.fillStyle = g.strokeStyle = 'rgba(20,18,31,.38)';
+            g.beginPath();
+            if (p) { g.lineWidth = cell * 0.08; g.arc(cx, cy, cell * 0.44, 0, Math.PI * 2); g.stroke(); }
+            else { g.arc(cx, cy, cell * 0.15, 0, Math.PI * 2); g.fill(); }
+          }
+        }
+      });
       // captured material
       const counts = {};
       st.b.forEach((p) => { if (p) counts[p] = (counts[p] || 0) + 1; });
