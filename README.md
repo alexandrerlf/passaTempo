@@ -17,6 +17,7 @@ Jogos offline para fazer o tempo passar (avião, metrô, fila). É um PWA: abra 
 | 🧩 Deslizante | Quebra-cabeça de 3×3, 4×4 ou 5×5. |
 | ♟️ Xadrez | Regras completas, contra o computador (3 níveis) ou 2 jogadores. |
 | ⚪ Damas | Regras brasileiras (captura obrigatória, lei da maioria, dama voadora). |
+| 🗡️ Masmorra | Roguelike em pixel art por turnos: 10 andares gerados, itens, níveis, chefe final e morte permanente. |
 
 Recordes e jogos em andamento ficam no `localStorage` do aparelho.
 
