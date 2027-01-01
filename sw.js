@@ -1,5 +1,5 @@
 /* Service worker: cache every file on install so the whole app works offline. */
-const VERSION = 'pt-v10';
+const VERSION = 'pt-v11';
 const FILES = [
   './',
   'index.html',

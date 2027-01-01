@@ -4,7 +4,7 @@ PT.register({
   name: 'Masmorra',
   emoji: '🗡️',
   music: 'dungeon',
-  desc: 'Roguelike em pixel art: desça 10 andares e derrote o chefe.',
+  desc: 'Roguelike em pixel art: 3 classes, 10 andares e um chefe.',
   bestLabel() {
     const d = PT.store.get('best:rogue-depth'), w = PT.store.get('rogue-wins', 0);
     if (d == null) return null;
