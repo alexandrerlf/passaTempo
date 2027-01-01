@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img"><title>Forca</title><path d="M14 56 H44 M20 56 V10 H44 V20" fill="none" stroke="#2E2440" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="44" cy="29" r="8" fill="#FFD9A8" stroke="#2E2440" stroke-width="4"/>
+    <circle cx="41.5" cy="28" r="1.6" fill="#2E2440"/><circle cx="46.5" cy="28" r="1.6" fill="#2E2440"/>
+    <path d="M41 32.5 Q44 35 47 32.5" fill="none" stroke="#2E2440" stroke-width="2.4" stroke-linecap="round"/>
+    <g font-family="'Baloo 2',sans-serif" font-weight="800" font-size="15" text-anchor="middle">
+      <text x="14" y="46" fill="#FF6B4A">A</text>
+    </g>
+    <path d="M8 50 H20 M26 50 H38" stroke="#B9AED6" stroke-width="4" stroke-linecap="round"/></svg>

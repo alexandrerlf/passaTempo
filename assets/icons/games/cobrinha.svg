@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img"><title>Cobrinha</title><path d="M14 48 Q14 36 26 36 L38 36 Q50 36 50 26" fill="none" stroke="#22B98A" stroke-width="11" stroke-linecap="round"/>
+    <circle cx="50" cy="22" r="9" fill="#2BD69F"/>
+    <circle cx="53" cy="20" r="2.2" fill="#2E2440"/>
+    <path d="M58 24 l7 2 l-7 3" fill="none" stroke="#F272B5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="16" cy="16" r="7.5" fill="#FF6B4A"/>
+    <path d="M16 9 Q18 4 24 4 Q23 10 17 10" fill="#22B98A"/></svg>

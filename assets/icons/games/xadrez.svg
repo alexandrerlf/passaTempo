@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img"><title>Xadrez</title><circle cx="32" cy="17" r="9" fill="#2E2440"/>
+    <path d="M23 30 h18 l3.5 13 h-25 Z" fill="#2E2440"/>
+    <rect x="18" y="43" width="28" height="8" rx="4" fill="#FFB627" stroke="#2E2440" stroke-width="3.5"/>
+    <rect x="15" y="51" width="34" height="7" rx="3.5" fill="#2E2440"/>
+    <circle cx="28.5" cy="14" r="2.6" fill="#FFFDF8" opacity=".8"/></svg>

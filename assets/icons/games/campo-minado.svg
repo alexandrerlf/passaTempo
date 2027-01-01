@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img"><title>Campo Minado</title><g stroke="#2E2440" stroke-width="5" stroke-linecap="round">
+      <line x1="32" y1="14" x2="32" y2="22"/><line x1="14" y1="32" x2="22" y2="32"/>
+      <line x1="50" y1="32" x2="42" y2="32"/><line x1="19" y1="45" x2="25" y2="39"/>
+      <line x1="45" y1="45" x2="39" y2="39"/><line x1="32" y1="52" x2="32" y2="44"/>
+    </g>
+    <circle cx="32" cy="33" r="15" fill="#2E2440"/>
+    <circle cx="26" cy="27" r="4.5" fill="#FFFDF8" opacity=".85"/>
+    <path d="M38 20 Q46 12 52 14" fill="none" stroke="#8B6FD8" stroke-width="4" stroke-linecap="round"/>
+    <path d="M54 6 l2.2 5 5 2.2 -5 2.2 -2.2 5 -2.2 -5 -5 -2.2 5 -2.2 Z" fill="#FFB627"/></svg>

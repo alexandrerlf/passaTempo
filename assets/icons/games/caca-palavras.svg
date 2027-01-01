@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img"><title>Caça-palavras</title><g font-family="'Baloo 2',sans-serif" font-weight="800" font-size="13" fill="#B9AED6">
+      <text x="8" y="18">B</text><text x="46" y="14">S</text><text x="10" y="52">M</text>
+    </g>
+    <circle cx="29" cy="29" r="17" fill="#DFF1FD" fill-opacity=".65" stroke="#2E2440" stroke-width="5"/>
+    <line x1="42" y1="42" x2="55" y2="55" stroke="#FF6B4A" stroke-width="9" stroke-linecap="round"/>
+    <text x="29" y="36" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="19" text-anchor="middle" fill="#2E2440">A</text></svg>

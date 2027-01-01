@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" role="img"><title>Passa Tempo</title><g transform="translate(10,10)"><ellipse cx="70" cy="188" rx="17" ry="8" fill="#2E2440"/>
+    <ellipse cx="130" cy="188" rx="17" ry="8" fill="#2E2440"/>
+    <path d="M56 108 Q34 100 30 76" fill="none" stroke="#2E2440" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="30" cy="72" r="8" fill="#FFB627" stroke="#2E2440" stroke-width="4"/>
+    <path d="M144 108 Q164 116 168 134" fill="none" stroke="#2E2440" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="169" cy="138" r="8" fill="#FFB627" stroke="#2E2440" stroke-width="4"/>
+    <rect x="42" y="14" width="116" height="22" rx="11" fill="#2E2440"/>
+    <rect x="42" y="158" width="116" height="22" rx="11" fill="#2E2440"/>
+    <path d="M58 36 L142 36 C142 68 120 82 105 94 C120 106 142 120 142 158 L58 158 C58 120 80 106 95 94 C80 82 58 68 58 36 Z"
+      fill="#FFFDF8" stroke="#2E2440" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M70 46 L130 46 C128 56 120 62 112 66 L88 66 C80 62 72 56 70 46 Z" fill="#FF6B4A"/>
+    <path d="M68 158 C78 136 90 129 100 129 C110 129 122 136 132 158 Z" fill="#FFB627"/>
+    <line x1="100" y1="96" x2="100" y2="124" stroke="#FF6B4A" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 9"/>
+    <circle cx="84" cy="80" r="6" fill="#2E2440"/>
+    <circle cx="116" cy="80" r="6" fill="#2E2440"/>
+    <path d="M90 88 Q100 96 110 88" fill="none" stroke="#2E2440" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="72" cy="88" rx="7" ry="4.5" fill="#F272B5" opacity=".8"/>
+    <ellipse cx="128" cy="88" rx="7" ry="4.5" fill="#F272B5" opacity=".8"/></g><text x="235" y="118" font-family="'Baloo 2',system-ui,sans-serif" font-weight="800" font-size="84" fill="#2E2440">Passa <tspan fill="#FF6B4A">Tempo</tspan></text><text x="240" y="162" font-family="Nunito,system-ui,sans-serif" font-weight="800" font-size="19" letter-spacing="6" fill="#5D5178">JOGOS PRA HORA PASSAR VOANDO</text></svg>

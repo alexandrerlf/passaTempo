@@ -35,7 +35,7 @@
     mount(view, ctx) {
       const themeRow = el('div', { class: 'theme-row' },
         Object.entries(PT.THEMES).map(([k, t]) => {
-          const b = el('button', { class: 'theme-dot' + (store.get('theme', 'noite') === k ? ' sel' : ''), 'data-t': k, style: `--c:${t.c};--a:${t.a}` },
+          const b = el('button', { class: 'theme-dot' + (store.get('theme', 'claro') === k ? ' sel' : ''), 'data-t': k, style: `--c:${t.c};--a:${t.a}` },
             el('span', { class: 'sw' }), t.name);
           b.addEventListener('click', () => {
             store.set('theme', k); PT.applyTheme(k); PT.sfx('select');
@@ -109,14 +109,14 @@
         el('div', { class: 'stat-tiles' },
           el('div', { class: 'stat-tile' }, el('b', {}, PT.fmtTime(total)), el('span', {}, 'tempo jogado')),
           el('div', { class: 'stat-tile' }, el('b', {}, plays), el('span', {}, 'partidas abertas')),
-          el('div', { class: 'stat-tile' }, el('b', {}, fav && fav.time ? fav.g.emoji : '—'), el('span', {}, 'favorito'))),
+          el('div', { class: 'stat-tile' }, el('b', {}, fav && fav.time ? el('img', { src: 'assets/icons/games/' + PT.iconFor(fav.g)[0] + '.svg', alt: fav.g.name, width: 34, height: 34 }) : '—'), el('span', {}, 'favorito'))),
         el('div', { class: 'stat-list' },
           rows.sort((a, b) => b.time - a.time).map((r) => el('div', { class: 'stat-row' },
-            el('span', { class: 'e' }, r.g.emoji),
+            el('span', { class: 'e tile sm', style: 'background:' + PT.iconFor(r.g)[1] }, el('img', { src: 'assets/icons/games/' + PT.iconFor(r.g)[0] + '.svg', alt: '', width: 28, height: 28 })),
             el('div', { class: 'm' },
               el('div', { class: 'top' }, el('b', {}, r.g.name), el('span', {}, r.time ? PT.fmtTime(r.time) : '—')),
               el('div', { class: 'meter' }, el('i', { style: `width:${(100 * r.time) / max}%` })),
-              el('div', { class: 'sub' }, `${r.plays} partida(s)` + (r.best ? ' · 🏆 ' + r.best : '')))))),
+              el('div', { class: 'sub' }, `${r.plays} partida(s)` + (r.best ? ' · recorde: ' + r.best : '')))))),
         el('p', { class: 'hint', style: 'text-align:center' }, 'O tempo conta só com o jogo aberto na tela.'));
     },
   });

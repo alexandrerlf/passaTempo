@@ -3,6 +3,29 @@
   'use strict';
 
   const games = [];
+
+  // Identidade visual aprovada: ícone-adesivo + fundo pastel do tile + categorias por jogo.
+  const ICONS = {
+    'cobrinha': ['cobrinha', '#D9F5E9', ['rapidinhos', 'classicos']],
+    'campo-minado': ['campo-minado', '#E4DEF7', ['pensar', 'classicos']],
+    'sudoku': ['sudoku', '#DFF1FD', ['pensar']],
+    'dobra': ['dobra', '#FFEFC4', ['rapidinhos', 'pensar']],
+    'memoria': ['memoria', '#E4DEF7', ['rapidinhos']],
+    'forca': ['forca', '#FFE0D6', ['rapidinhos', 'classicos']],
+    'lig4': ['lig-4', '#DFF1FD', ['dois', 'classicos']],
+    'paciencia': ['paciencia', '#D9F5E9', ['classicos', 'pensar']],
+    'deslizante': ['deslizante', '#FFEFC4', ['pensar', 'rapidinhos']],
+    'xadrez': ['xadrez', '#F3E3C8', ['pensar', 'dois', 'classicos']],
+    'damas': ['damas', '#FFE0D6', ['dois', 'classicos']],
+    'masmorra': ['masmorra', '#E4DEF7', ['pensar']],
+    'blocos': ['blocos', '#DFF1FD', ['rapidinhos', 'classicos']],
+    'caca-palavras': ['caca-palavras', '#FFE0F0', ['pensar', 'rapidinhos']],
+    'pixel': ['pixel', '#FFE0F0', ['pensar']],
+    'saltos': ['saltos', '#FFEFC4', ['rapidinhos']],
+    'defesa': ['defesa', '#DFF1FD', ['pensar']],
+  };
+  const iconFor = (g) => ICONS[g.id] || [g.id, '#FFEFC4', []];
+
   let current = null; // { game, cleanup }
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -217,16 +240,16 @@
 
   // ---------- themes ----------
   const THEMES = {
-    noite: { name: 'Noite', a: '#ffb547', c: '#14121f' },
+    noite: { name: 'Noite', a: '#FF6B4A', c: '#211A38' },
     oceano: { name: 'Oceano', a: '#4fd1ff', c: '#0c1a24' },
     floresta: { name: 'Floresta', a: '#9be15d', c: '#111a14' },
     vinho: { name: 'Vinho', a: '#ff8fab', c: '#1c1016' },
-    claro: { name: 'Claro', a: '#e07b00', c: '#f4f1ea' },
+    claro: { name: 'Claro', a: '#FF6B4A', c: '#FFF4E4' },
   };
-  function applyTheme(t = store.get('theme', 'noite')) {
-    if (!THEMES[t]) t = 'noite';
+  function applyTheme(t = store.get('theme', 'claro')) {
+    if (!THEMES[t]) t = 'claro';
     document.documentElement.dataset.theme = t;
-    document.querySelector('meta[name=theme-color]').content = THEMES[t].c;
+    document.querySelectorAll('meta[name=theme-color]').forEach((m) => { m.content = THEMES[t].c; });
     const light = t === 'claro';
     document.querySelector('meta[name=color-scheme]').content = light ? 'light' : 'dark';
     document.documentElement.style.colorScheme = light ? 'light' : 'dark';
@@ -237,25 +260,44 @@
     $('#stats-btn').hidden = $('#set-btn').hidden = !home;
   }
 
+  let homeCat = 'todos';
   function renderHome() {
     document.title = 'Passa Tempo';
-    $('#title').textContent = 'Passa Tempo';
+    $('#title').innerHTML = 'Passa <span class="tempo">Tempo</span>';
+    $('#brand-tico').hidden = false;
     setChrome(true);
     setStatus('');
     music(null);
     const view = $('#view');
     view.innerHTML = '';
+    const cats = [['todos', 'Todos'], ['rapidinhos', 'Rapidinhos'], ['pensar', 'Pra pensar'],
+      ['classicos', 'Clássicos'], ['dois', 'Pra dois']];
+    const grid = el('div', { class: 'grid-games' });
+    const drawGrid = () => {
+      grid.innerHTML = '';
+      games.filter((g) => homeCat === 'todos' || iconFor(g)[2].includes(homeCat)).forEach((g) => {
+        const [icon, tile] = iconFor(g);
+        const b = g.bestLabel ? g.bestLabel() : null;
+        grid.append(el('button', { class: 'card', onclick: () => { location.hash = g.id; } },
+          el('span', { class: 'tile', style: 'background:' + tile },
+            el('img', { src: 'assets/icons/games/' + icon + '.svg', alt: '', width: 44, height: 44 })),
+          el('span', { class: 'name' }, g.name),
+          el('span', { class: 'desc' }, g.desc),
+          b ? el('span', { class: 'best' },
+            el('img', { src: 'assets/icons/ui/trofeu.svg', alt: '', width: 15, height: 15 }), b) : null));
+      });
+    };
+    const chips = el('div', { class: 'cats' }, cats.map(([k, label]) =>
+      el('button', { class: 'cat' + (homeCat === k ? ' sel' : ''), onclick: (e) => {
+        homeCat = k;
+        chips.querySelectorAll('.cat').forEach((x) => x.classList.toggle('sel', x === e.currentTarget));
+        drawGrid(); sfx('select');
+      } }, label)));
+    drawGrid();
     view.append(
+      el('h2', { class: 'home-title' }, 'Bora passar o tempo?'),
       el('p', { class: 'home-intro' }, 'Escolha um jogo. Tudo funciona sem internet e o progresso fica salvo no aparelho.'),
-      el('div', { class: 'grid-games' },
-        games.map((g) => {
-          const b = g.bestLabel ? g.bestLabel() : null;
-          return el('button', { class: 'card', onclick: () => { location.hash = g.id; } },
-            el('span', { class: 'emoji' }, g.emoji),
-            el('span', { class: 'name' }, g.name),
-            el('span', { class: 'desc' }, g.desc),
-            b ? el('span', { class: 'best' }, '🏆 ' + b) : null);
-        })),
+      chips, grid,
       el('p', { class: 'offline-note', id: 'offline-note' }, offlineText()));
   }
 
@@ -275,7 +317,8 @@
     const view = $('#view');
     view.innerHTML = '';
     document.title = game.name + ' · Passa Tempo';
-    $('#title').textContent = game.emoji + ' ' + game.name;
+    $('#title').textContent = game.name;
+    $('#brand-tico').hidden = true;
     setChrome(false);
     setStatus('');
     window.scrollTo(0, 0);
@@ -329,5 +372,5 @@
     }
   }
 
-  window.PT = { register, registerPage, start, el, store, games, THEMES, applyTheme, fmtTime, toast, sfx };
+  window.PT = { register, registerPage, start, el, store, games, THEMES, applyTheme, fmtTime, toast, sfx, iconFor };
 })();
