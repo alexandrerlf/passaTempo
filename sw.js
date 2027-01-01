@@ -1,5 +1,5 @@
 /* Service worker: cache every file on install so the whole app works offline. */
-const VERSION = 'pt-v14-telas-internas';
+const VERSION = 'pt-v15-polimento';
 const FILES = [
   './',
   'index.html',
@@ -63,6 +63,7 @@ const FILES = [
   'js/games/platform.js',
   'js/games/towers.js',
   'icons/icon.svg',
+  'icons/maskable.svg',
   'icons/icon-180.png',
   'icons/icon-192.png',
   'icons/icon-512.png',

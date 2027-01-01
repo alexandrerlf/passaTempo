@@ -733,7 +733,7 @@ h1, h2, h3, .card .name, .btn, .pill b, .stat-tile b {
 }
 .topbar h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: 0; }
 .topbar h1 .tempo { color: var(--accent); }
-.brand-tico { width: 42px; height: 42px; flex: none; }
+.brand-tico { width: 52px; height: 52px; flex: none; }
 .brand-tico[hidden] { display: none; }
 .icon-btn {
   width: 44px; height: 44px; border-radius: 14px;
@@ -754,8 +754,8 @@ h1, h2, h3, .card .name, .btn, .pill b, .stat-tile b {
 .cat.sel { background: var(--accent); border-color: rgba(46,36,64,.85); color: #fff;
   box-shadow: 0 3px 0 rgba(46,36,64,.85); }
 .card {
-  border: 2px solid var(--line); border-radius: 24px; padding: 16px;
-  gap: 6px; min-height: 150px;
+  border: 2px solid var(--line); border-radius: 24px; padding: 13px 14px;
+  gap: 5px; min-height: 0;
   box-shadow: 0 3px 0 rgba(46,36,64,.14), 0 14px 28px -18px rgba(46,36,64,.35);
 }
 .card:active { transform: translateY(2px) scale(.99); box-shadow: 0 1px 0 rgba(46,36,64,.14); }
@@ -765,18 +765,20 @@ h1, h2, h3, .card .name, .btn, .pill b, .stat-tile b {
   box-shadow: 0 3.5px 0 rgba(46,36,64,.85);
   display: grid; place-items: center; margin-bottom: 4px;
 }
+.card .tile { width: 56px; height: 56px; border-radius: 17px; margin-bottom: 2px; }
 .tile.sm { width: 44px; height: 44px; border-radius: 13px; margin: 0; }
 .card .name { font-size: 1.12rem; }
 .card .best {
-  display: inline-flex; align-items: center; gap: 5px; align-self: flex-start;
+  display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
   background: #FFEFC4; color: #9A6400; font-weight: 800;
-  padding: 3px 10px; border-radius: 999px;
+  padding: 4px 10px; border-radius: 999px;
 }
+.card .best img { width: 19px; height: 19px; flex: none; }
 [data-theme="noite"] .card .best, [data-theme="oceano"] .card .best,
 [data-theme="floresta"] .card .best, [data-theme="vinho"] .card .best {
   background: #4A3A12; color: #FFC24B;
 }
-.offline-note { font-weight: 700; }
+.offline-note { font-weight: 700; margin-bottom: 0; padding-bottom: calc(var(--safe-bottom) + 10px); }
 .offline-note.ok { color: var(--good); }
 .btn { border-radius: 14px; border: 2px solid var(--line); background: var(--panel); min-height: 44px; }
 .btn.primary { background: var(--accent); border-color: rgba(46,36,64,.85); color: #fff;

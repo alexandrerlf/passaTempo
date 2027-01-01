@@ -291,7 +291,7 @@
           el('span', { class: 'name' }, g.name),
           el('span', { class: 'desc' }, g.desc),
           b ? el('span', { class: 'best' },
-            el('img', { src: 'assets/icons/ui/trofeu.svg', alt: '', width: 15, height: 15 }), b) : null));
+            el('img', { src: 'assets/icons/ui/trofeu.svg', alt: '', width: 19, height: 19 }), b) : null));
       });
     };
     const chips = el('div', { class: 'cats' }, cats.map(([k, label]) =>
