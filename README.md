@@ -17,7 +17,12 @@ Jogos offline para fazer o tempo passar (avião, metrô, fila). É um PWA: abra 
 | 🧩 Deslizante | Quebra-cabeça de 3×3, 4×4 ou 5×5. |
 | ♟️ Xadrez | Regras completas, contra o computador (3 níveis) ou 2 jogadores. |
 | ⚪ Damas | Regras brasileiras (captura obrigatória, lei da maioria, dama voadora). |
-| 🗡️ Masmorra | Roguelike em pixel art por turnos: 10 andares gerados, itens, níveis, chefe final e morte permanente. |
+| 🗡️ Masmorra | Roguelike em pixel art por turnos: 3 classes, 10 andares gerados, mercador, desafio do dia, conquistas e chefe final. |
+| 🧱 Blocos | Peças caindo: complete linhas, com peça guardada, fantasma e combos. |
+| 🔎 Caça-palavras | 8 temas em português, 3 tamanhos. |
+| 🖼️ Pixel | Nonograma: revele 26 desenhos em pixel art pela lógica, ou jogue um aleatório. |
+| 🦊 Saltos | Plataforma em pixel art com fases infinitas, moedas, inimigos e molas. |
+| 🏰 Defesa | Torres contra 20 ondas de monstros em 3 mapas. |
 
 Recordes e jogos em andamento ficam no `localStorage` do aparelho.
 
@@ -35,3 +40,8 @@ python3 -m http.server 8000
 Qualquer hospedagem estática com HTTPS serve (GitHub Pages, Netlify, Vercel). O service worker (`sw.js`) guarda todos os arquivos no primeiro acesso.
 
 Ao mudar arquivos, aumente `VERSION` em `sw.js` para os aparelhos baixarem a versão nova. Ao criar um arquivo novo, inclua-o na lista `FILES`.
+
+## Extras
+
+- **Som e música** gerados pelo próprio app (sem arquivos de áudio).
+- **Temas de cores**, **estatísticas** de tempo jogado e **backup** do progresso por código ou arquivo (⚙️ e 📊 na tela inicial).

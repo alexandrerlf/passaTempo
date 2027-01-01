@@ -62,6 +62,7 @@ PT.register({
       skull: ['........', '........', '..www...', '.wkwkw..', '.wwwww..', '..w.w...', '........', '........'],
       moss: ['........', '..G.....', '.GDG....', '..G..D..', '.....DG.', '....GDG.', '........', '........'],
       puddle: ['........', '........', '..bbbb..', '.bBbbwb.', '.bbBbbb.', '..bbbb..', '........', '........'],
+      merchant: ['..nnnn..', '.nnnnnn.', '..sksk..', '..ssss..', '.yNNNNy.', 'y.NyyN.o', '..NNNN.o', '..N..N..'],
       torch0: ['........', '...y....', '..yoy...', '..ooo...', '...n....', '...n....', '..NNN...', '........'],
       torch1: ['........', '....y...', '..oyy...', '..ooo...', '...n....', '...n....', '..NNN...', '........'],
     };
@@ -97,6 +98,17 @@ PT.register({
       // the sprite's own colors, used for its death particles
       COLORS[k] = [...new Set(rows.join('').replace(/[.k]/g, ''))].map((ch) => PAL[ch]);
     }
+    const CLASSES = {
+      warrior: { name: 'Guerreiro', icon: '⚔️', hp: 25, atk: 3, def: 0, tint: { b: '#c33d4a', B: '#7a1f2a' }, skill: 'Giro', cd: 9,
+        desc: 'Muita vida. Especial: Giro acerta todos os inimigos ao redor.' },
+      archer: { name: 'Arqueira', icon: '🏹', hp: 17, atk: 3, def: 0, tint: { b: '#2f9a4a', g: '#8a6a3a' }, skill: 'Flecha', cd: 6, crit: 0.15,
+        desc: 'Críticos frequentes. Especial: flecha certeira no inimigo visível mais próximo.' },
+      mage: { name: 'Mago', icon: '🔮', hp: 16, atk: 2, def: 0, tint: { b: '#7b45c4', g: '#5b3a80', y: '#5ee0c1' }, skill: 'Bola de fogo', cd: 8, regen: 9,
+        desc: 'Frágil, mas se cura rápido. Especial: bola de fogo que explode nos vizinhos.' },
+    };
+    for (const [k, c] of Object.entries(CLASSES)) IMG['hero_' + k] = paint(SPR.hero, { ...PAL, ...c.tint });
+    const heroImg = () => IMG['hero_' + (G && G.cls)] || IMG.hero;
+
     const ZIMG = ZONES.map((z) => Object.fromEntries(ENV.map((k) => [k, paint(SPR[k], { ...PAL, L: z.L, l: z.l, m: z.m, M: z.M })])));
 
     // ======================= data =======================
@@ -130,7 +142,11 @@ PT.register({
       plate: { name: 'Armadura de placas', spr: 'plate', slot: 'armor', bonus: 5, tier: 7 },
     };
     const MAXD = 10, W = 36, H = 28, VIEW_C = 11, VIEW_R = 13, FOV = 7, BAG = 12;
-    const rnd = (n) => Math.floor(Math.random() * n);
+    // Map generation can run on a seeded generator so the daily dungeon is the same for everyone.
+    let rand = Math.random;
+    const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+    const rnd = (n) => Math.floor(rand() * n);
     const rint = (a, b) => a + rnd(b - a + 1);
     const pick = (arr) => arr[rnd(arr.length)];
     const idx = (x, y) => y * W + x;
@@ -143,22 +159,28 @@ PT.register({
 
     function weighted(entries) {
       const total = entries.reduce((a, [, w]) => a + w, 0);
-      let r = Math.random() * total;
+      let r = rand() * total;
       for (const [k, w] of entries) { if ((r -= w) < 0) return k; }
       return entries[0][0];
     }
 
-    function newRun() {
+    function newRun(cls = 'warrior', daily = false) {
+      const C = CLASSES[cls] || CLASSES.warrior;
       G = {
-        depth: 1, turn: 0, kills: 0, over: null, log: [],
-        p: { x: 0, y: 0, hp: 20, maxHp: 20, atk: 3, def: 0, lvl: 1, xp: 0, gold: 0, weapon: null, armor: null, inv: [] },
+        depth: 1, turn: 0, kills: 0, over: null, log: [], cls, daily: daily ? today() : 0,
+        healsUsed: 0, floorHurt: false,
+        p: { x: 0, y: 0, hp: C.hp, maxHp: C.hp, atk: C.atk, def: C.def, lvl: 1, xp: 0, gold: 0, weapon: null, armor: null, inv: [], cd: 0 },
       };
       buildFloor();
-      say('Você entra na masmorra. Desça até o andar ' + MAXD + '.', 'info');
+      say(`${C.icon} ${C.name} entra na masmorra${daily ? ' do dia' : ''}. Desça até o andar ${MAXD}.`, 'info');
     }
 
     // ---------- map generation: rooms + corridors ----------
     function buildFloor() {
+      if (G.daily) rand = mulberry(G.daily * 31 + G.depth * 7919);
+      try { buildFloorInner(); } finally { rand = Math.random; }
+    }
+    function buildFloorInner() {
       const map = new Array(W * H).fill(0);
       const rooms = [];
       for (let tries = 0; tries < 200 && rooms.length < 11; tries++) {
@@ -170,7 +192,7 @@ PT.register({
       rooms.forEach((r) => { for (let yy = r.y; yy < r.y + r.h; yy++) for (let xx = r.x; xx < r.x + r.w; xx++) map[idx(xx, yy)] = 1; });
       const dig = (a, b) => {
         let { cx: x, cy: y } = a;
-        const horizFirst = Math.random() < 0.5;
+        const horizFirst = rand() < 0.5;
         const stepX = () => { while (x !== b.cx) { map[idx(x, y)] = 1; x += Math.sign(b.cx - x); } };
         const stepY = () => { while (y !== b.cy) { map[idx(x, y)] = 1; y += Math.sign(b.cy - y); } };
         if (horizFirst) { stepX(); stepY(); } else { stepY(); stepX(); }
@@ -210,7 +232,7 @@ PT.register({
         if (!spot) break;
         // prefer the stronger monsters of the floor a bit as depth grows
         const k = weighted(kinds.map((kk) => [kk, 1 + Math.max(0, G.depth - MON[kk].d[0]) * 0.3]));
-        spawnMon(k, spot[0], spot[1], Math.random() < 0.25);
+        spawnMon(k, spot[0], spot[1], rand() < 0.25);
       }
       // items
       const nItems = rint(4, 6);
@@ -221,12 +243,12 @@ PT.register({
     }
 
     function gearFor(depth) {
-      const slot = Math.random() < 0.5 ? 'weapon' : 'armor';
+      const slot = rand() < 0.5 ? 'weapon' : 'armor';
       const opts = Object.keys(ITEM).filter((k) => ITEM[k].slot === slot && ITEM[k].tier <= depth + 1);
-      return opts[opts.length - 1 - (Math.random() < 0.35 && opts.length > 1 ? 1 : 0)];
+      return opts[opts.length - 1 - (rand() < 0.35 && opts.length > 1 ? 1 : 0)];
     }
     function randomItem() {
-      if (Math.random() < 0.12) return gearFor(G.depth);
+      if (rand() < 0.12) return gearFor(G.depth);
       return weighted(Object.keys(ITEM).filter((k) => ITEM[k].use).map((k) => [k, ITEM[k].w]));
     }
     function dropItem(id, x, y) {
@@ -320,6 +342,7 @@ PT.register({
         const def = ITEM[it.id];
         if (it.id === 'gold') {
           G.p.gold += it.n; say(`+${it.n} de ouro`, 'gold'); ctx.sfx('coin');
+          if (G.p.gold >= 500) ach('rich');
           burst(G.p.x, G.p.y, { n: 8, colors: [PAL.y, '#fff'], speed: 2, up: 2, grav: 3, life: 0.5 });
         } else if (def.slot) {
           const cur = G.p[def.slot];
@@ -343,8 +366,8 @@ PT.register({
     function attackMon(m) {
       const d = MON[m.k];
       m.awake = true;
-      if (Math.random() < 0.1 || (d.dodge && Math.random() < d.dodge)) { say(`Você errou ${d.name}.`); ctx.sfx('move'); popup(m.x, m.y, 'errou', PAL.g); return; }
-      const crit = Math.random() < 0.1;
+      if (rand() < 0.1 || (d.dodge && rand() < d.dodge)) { say(`Você errou ${d.name}.`); ctx.sfx('move'); popup(m.x, m.y, 'errou', PAL.g); return; }
+      const crit = rand() < (CLASSES[G.cls]?.crit || 0.1);
       const dmg = Math.max(1, (atkOf() + rint(-1, 1) - d.def) * (crit ? 2 : 1));
       m.hp -= dmg;
       hitAt.set(m, performance.now());
@@ -360,12 +383,15 @@ PT.register({
       const d = MON[m.k];
       G.mons.splice(G.mons.indexOf(m), 1);
       G.kills++;
+      ach('first');
+      const total = ctx.store.get('rogue-kills', 0) + 1; ctx.store.set('rogue-kills', total);
+      if (total >= 100) ach('slayer');
       burst(m.x, m.y, { n: d.boss ? 60 : 18, colors: COLORS[d.spr], speed: d.boss ? 6 : 4, up: 2, grav: 9, life: d.boss ? 1.2 : 0.7, size: 1.2 });
       if (d.boss) shakeScreen(4);
       say(`${d.name} derrotado! +${d.xp} XP`, 'good');
       gainXp(d.xp);
       if (d.boss) { win(); return; }
-      const r = Math.random();
+      const r = rand();
       if (r < 0.18) dropItem(randomItem(), m.x, m.y);
       else if (r < 0.4) dropItem('gold', m.x, m.y);
     }
@@ -381,11 +407,13 @@ PT.register({
         popup(G.p.x, G.p.y, 'NÍVEL ' + G.p.lvl, PAL.y);
         burst(G.p.x, G.p.y, { n: 30, colors: [PAL.y, '#fff', PAL.o], speed: 2.5, up: 3, grav: -1.5, life: 1.1, spread: 0.9 });
         ctx.buzz(60); ctx.sfx('level');
+        if (G.p.lvl >= 10) ach('lvl10');
       }
     }
 
     function hurtPlayer(dmg, src) {
       G.p.hp -= dmg;
+      G.floorHurt = true;
       popup(G.p.x, G.p.y, '-' + dmg, PAL.r);
       hitAt.set(G.p, performance.now());
       burst(G.p.x, G.p.y, { n: 6, colors: [PAL.r, PAL.R], speed: 3, grav: 8, life: 0.45 });
@@ -408,28 +436,28 @@ PT.register({
         const sees = vis.has(idx(m.x, m.y));
         if (sees) m.awake = true;
         if (!m.awake) {
-          if (Math.random() < 0.15) stepRandom(m);
+          if (rand() < 0.15) stepRandom(m);
           continue;
         }
         if (d.slow && m.t % 2 === 0) continue;
         const adj = Math.abs(m.x - G.p.x) + Math.abs(m.y - G.p.y) === 1;
-        if (adj && !(d.erratic && Math.random() < 0.3)) {
-          if (Math.random() < 0.2) { say(`${d.name} errou você.`); popup(G.p.x, G.p.y, 'errou', PAL.g); continue; }
+        if (adj && !(d.erratic && rand() < 0.3)) {
+          if (rand() < 0.2) { say(`${d.name} errou você.`); popup(G.p.x, G.p.y, 'errou', PAL.g); continue; }
           const dmg = Math.max(1, m.atk + rint(-1, 1) - defOf());
           say(`${d.name} acerta você (${dmg}).`, 'bad');
           hurtPlayer(dmg, d.name);
           continue;
         }
         const dd = Math.max(Math.abs(m.x - G.p.x), Math.abs(m.y - G.p.y));
-        if (d.ranged && sees && dd <= 6 && Math.random() < (d.boss ? 0.45 : 0.6)) {
+        if (d.ranged && sees && dd <= 6 && rand() < (d.boss ? 0.45 : 0.6)) {
           projectile(m.x, m.y, G.p.x, G.p.y, d.ranged); ctx.sfx(d.ranged === 'bolt' ? 'magic' : 'shoot');
-          if (Math.random() < 0.25) { say(`${d.name} atira e erra.`); continue; }
+          if (rand() < 0.25) { say(`${d.name} atira e erra.`); continue; }
           const dmg = Math.max(1, m.atk - 1 + rint(-1, 1) - defOf());
           say(`${d.name} atinge você de longe (${dmg}).`, 'bad');
           hurtPlayer(dmg, d.name);
           continue;
         }
-        if (d.erratic && Math.random() < 0.5) { stepRandom(m); continue; }
+        if (d.erratic && rand() < 0.5) { stepRandom(m); continue; }
         // walk downhill on the distance map toward the player
         let best = null, bestD = dist[idx(m.x, m.y)] ?? 999;
         for (const [dx, dy] of ctx.shuffle(DIR4.slice())) {
@@ -452,7 +480,8 @@ PT.register({
       G.turn++;
       computeFov();
       monstersAct();
-      if (!G.over && G.turn % 15 === 0 && G.p.hp < G.p.maxHp) G.p.hp++;
+      if (!G.over && G.turn % (CLASSES[G.cls]?.regen || 15) === 0 && G.p.hp < G.p.maxHp) G.p.hp++;
+      if (G.p.cd > 0) G.p.cd--;
       computeFov();
       if (G.over === 'dead') return die();
       save(); render();
@@ -461,7 +490,11 @@ PT.register({
     function descend() {
       if (G.over || G.map[idx(G.p.x, G.p.y)] !== 2) { ctx.toast('Encontre a escada ⬇️ para descer'); return; }
       walking = null;
+      if (!G.floorHurt && G.depth >= 3) ach('untouched');
+      G.floorHurt = false;
       G.depth++;
+      if (G.depth >= 5) ach('explorer');
+      if (G.depth >= 10) ach('veteran');
       G.p.hp = Math.min(G.p.maxHp, G.p.hp + Math.ceil(G.p.maxHp * 0.1));
       buildFloor();
       const newZone = zoneOf(G.depth) !== zoneOf(G.depth - 1);
@@ -471,13 +504,14 @@ PT.register({
       ctx.record('rogue-depth', G.depth);
       ctx.buzz(30); ctx.sfx('door');
       save(); render();
+      if (G.depth % 3 === 1) setTimeout(openShop, 350); // a merchant waits on floors 4, 7 and 10
     }
 
     function useItem(i) {
       const id = G.p.inv[i];
       const p = G.p;
       switch (id) {
-        case 'heal': { ctx.sfx('heal');
+        case 'heal': { ctx.sfx('heal'); G.healsUsed++;
           const h = Math.min(p.maxHp - p.hp, 8 + Math.ceil(p.maxHp * 0.2));
           p.hp += h; say(`Você se cura em ${h}.`, 'good'); popup(p.x, p.y, '+' + h, PAL.G);
           burst(p.x, p.y, { n: 16, colors: [PAL.G, '#b6ffc1', '#fff'], speed: 1.2, up: 2.5, grav: -1, life: 0.9, spread: 0.8 }); break;
@@ -499,6 +533,7 @@ PT.register({
           const hit = G.mons.filter((m) => vis.has(idx(m.x, m.y)) && Math.max(Math.abs(m.x - p.x), Math.abs(m.y - p.y)) <= 3);
           if (!hit.length) { ctx.toast('Nenhum inimigo por perto'); return; }
           say(`💥 A bomba atinge ${hit.length} inimigo(s)!`, 'good');
+          if (hit.length >= 4) ach('bomber');
           fx.push({ boom: true, x: p.x, y: p.y, t0: performance.now() });
           ctx.sfx('boom');
           burst(p.x, p.y, { n: 50, colors: [PAL.o, PAL.y, '#fff', PAL.r], speed: 7, grav: 2, life: 0.6, spread: 0.5, size: 1.4 });
@@ -524,6 +559,7 @@ PT.register({
       walking = null;
       const score = G.p.gold + G.depth * 100 + G.kills * 10 + G.p.lvl * 25;
       const rec = ctx.record('rogue-score', score);
+      if (G.daily) ctx.record('rogue-daily-' + G.daily, score);
       ctx.store.del('rogue-run');
       render();
       setTimeout(() => ctx.overlay(stage, '💀 Você morreu',
@@ -536,7 +572,11 @@ PT.register({
       walking = null;
       const score = G.p.gold + G.depth * 100 + G.kills * 10 + G.p.lvl * 25 + 1000;
       ctx.record('rogue-score', score);
+      if (G.daily) ctx.record('rogue-daily-' + G.daily, score);
       ctx.store.set('rogue-wins', ctx.store.get('rogue-wins', 0) + 1);
+      ach('king'); ach('win_' + G.cls);
+      if (!G.healsUsed) ach('nopot');
+      if (G.daily) ach('daily');
       ctx.confetti(220);
       ctx.store.del('rogue-run');
       render();
@@ -552,6 +592,7 @@ PT.register({
     const canvas = el('canvas', { class: 'rg-canvas' });
     const stage = el('div', { class: 'stage' }, canvas);
     const descBtn = el('button', { class: 'btn', onclick: descend }, '⬇️ Descer');
+    const skillBtn = el('button', { class: 'btn rg-skill', onclick: () => useSkill() }, '✨');
     const btn = (label, fn, title) => el('button', { class: 'btn', onclick: fn, 'aria-label': title }, label);
 
     view.append(
@@ -566,11 +607,138 @@ PT.register({
           el('span'), btn('▲', () => manual(0, -1), 'cima'), el('span'),
           btn('◀', () => manual(-1, 0), 'esquerda'), btn('▼', () => manual(0, 1), 'baixo'), btn('▶', () => manual(1, 0), 'direita')),
         el('div', { class: 'rg-actions' },
+          skillBtn,
           btn('🎒 Mochila', openBag, 'mochila'),
           btn('⏳ Esperar', () => { if (!G.over) { walking = null; endTurn(); } }, 'esperar'),
           descBtn)));
 
     function manual(dx, dy) { walking = null; playerTurn(dx, dy); }
+
+    // ---------- class skills ----------
+    function nearestTarget(range = 7) {
+      return G.mons.filter((m) => vis.has(idx(m.x, m.y)) && Math.max(Math.abs(m.x - G.p.x), Math.abs(m.y - G.p.y)) <= range && lineClear(G.p.x, G.p.y, m.x, m.y))
+        .sort((a, b) => Math.hypot(a.x - G.p.x, a.y - G.p.y) - Math.hypot(b.x - G.p.x, b.y - G.p.y))[0];
+    }
+    function damageMon(m, dmg, color = PAL.w) {
+      m.hp -= dmg; m.awake = true;
+      hitAt.set(m, performance.now());
+      popup(m.x, m.y, dmg, color);
+      if (m.hp <= 0) killMon(m);
+    }
+    function useSkill() {
+      if (!G || G.over || G.p.cd > 0) return;
+      walking = null;
+      const p = G.p, C = CLASSES[G.cls] || CLASSES.warrior;
+      if (G.cls === 'warrior') {
+        const around = G.mons.filter((m) => Math.max(Math.abs(m.x - p.x), Math.abs(m.y - p.y)) === 1);
+        if (!around.length) { ctx.toast('Nenhum inimigo colado em você'); return; }
+        ctx.sfx('crit'); shakeScreen(2.5);
+        for (let a = 0; a < 16; a++) { const an = (a / 16) * Math.PI * 2; parts.push({ x: p.x + 0.5 + Math.cos(an) * 0.6, y: p.y + 0.5 + Math.sin(an) * 0.6, vx: Math.cos(an) * 4, vy: Math.sin(an) * 4, g: 0, life: 0.3, age: 0, c: '#fff', s: 1.3 }); }
+        say(`⚔️ Giro! Você acerta ${around.length} inimigo(s).`, 'good');
+        for (const m of around) damageMon(m, Math.max(1, atkOf() - MON[m.k].def), PAL.y);
+      } else {
+        const m = nearestTarget();
+        if (!m) { ctx.toast('Nenhum inimigo à vista'); return; }
+        if (G.cls === 'archer') {
+          projectile(p.x, p.y, m.x, m.y, 'arrow'); ctx.sfx('shoot');
+          const crit = rand() < 0.3;
+          const dmg = Math.max(1, (atkOf() - MON[m.k].def) * (crit ? 2 : 1));
+          say(`🏹 Flecha certeira em ${MON[m.k].name} (${dmg})${crit ? '!' : '.'}`, 'good');
+          setTimeout(() => burst(m.x, m.y, { n: 8, colors: ['#fff', PAL.y], speed: 3.5, grav: 4, life: 0.35 }), 170);
+          damageMon(m, dmg, crit ? PAL.y : PAL.w);
+        } else {
+          projectile(p.x, p.y, m.x, m.y, 'bolt'); ctx.sfx('magic');
+          const dmg = 4 + Math.round(p.lvl * 1.5);
+          const tx = m.x, ty = m.y;
+          setTimeout(() => { ctx.sfx('boom'); fx.push({ boom: true, x: tx, y: ty, t0: performance.now() }); burst(tx, ty, { n: 36, colors: [PAL.o, PAL.y, PAL.r, '#fff'], speed: 5, grav: 2, life: 0.55, size: 1.3 }); }, 170);
+          const splash = G.mons.filter((o) => o !== m && Math.max(Math.abs(o.x - tx), Math.abs(o.y - ty)) === 1);
+          say(`🔥 Bola de fogo! ${dmg} de dano${splash.length ? ` e explosão em mais ${splash.length}` : ''}.`, 'good');
+          damageMon(m, dmg, PAL.o);
+          for (const o of splash) if (G.mons.includes(o)) damageMon(o, Math.ceil(dmg / 2), PAL.o);
+        }
+      }
+      p.cd = C.cd;
+      if (G.over) { save(); render(); return; }
+      endTurn();
+    }
+
+    // ---------- merchant ----------
+    function shopStock() {
+      const d = G.depth;
+      const stock = [
+        { id: 'heal', price: 25 + d * 2 }, { id: 'heal', price: 25 + d * 2 }, { id: 'bomb', price: 30 + d * 2 },
+        { id: 'tele', price: 22 }, { id: 'map', price: 15 }, { id: 'str', price: 80 }, { id: 'life', price: 90 },
+      ];
+      for (const slot of ['weapon', 'armor']) {
+        const cur = G.p[slot] ? ITEM[G.p[slot]].bonus : 0;
+        const up = Object.keys(ITEM).filter((k) => ITEM[k].slot === slot && ITEM[k].bonus > cur).sort((a, b) => ITEM[a].bonus - ITEM[b].bonus)[0];
+        if (up) stock.push({ id: up, price: ITEM[up].bonus * 28 });
+      }
+      return stock;
+    }
+    function openShop() {
+      if (!G || G.over) return;
+      closeBag();
+      if (!G.shop || G.shop.depth !== G.depth) G.shop = { depth: G.depth, stock: shopStock() };
+      const icon = (spr) => { const c = el('canvas', { class: 'rg-icon', width: 8, height: 8 }); c.getContext('2d').drawImage(IMG[spr], 0, 0); return c; };
+      const buy = (i) => {
+        const it = G.shop.stock[i], def = ITEM[it.id];
+        if (G.p.gold < it.price) { ctx.toast('Ouro insuficiente'); ctx.sfx('wrong'); return; }
+        if (!def.slot && G.p.inv.length >= BAG) { ctx.toast('Mochila cheia'); ctx.sfx('wrong'); return; }
+        G.p.gold -= it.price;
+        if (def.slot) { G.p[def.slot] = it.id; say(`Você comprou e equipou: ${def.name}`, 'good'); }
+        else { G.p.inv.push(it.id); say('Você comprou: ' + def.name, 'good'); }
+        G.shop.stock.splice(i, 1);
+        ctx.sfx('coin');
+        const n = ctx.store.get('rogue-bought', 0) + 1; ctx.store.set('rogue-bought', n);
+        if (n >= 10) ach('shopper');
+        save(); render(); openShop();
+      };
+      bagEl = el('div', { class: 'overlay rg-bag' },
+        el('div', { class: 'rg-merchant' }, icon('merchant'), el('div', {}, el('h2', {}, 'Mercador'), el('small', {}, `"Um viajante! Tenho de tudo um pouco." · 🪙 ${G.p.gold}`))),
+        el('div', { class: 'rg-list' },
+          G.shop.stock.length ? G.shop.stock.map((it, i) => el('div', { class: 'rg-item' },
+            icon(ITEM[it.id].spr),
+            el('span', {}, el('b', {}, ITEM[it.id].name + (ITEM[it.id].slot ? ` (+${ITEM[it.id].bonus})` : '')), el('small', {}, `🪙 ${it.price}`)),
+            el('button', { class: 'btn' + (G.p.gold >= it.price ? ' primary' : ''), onclick: () => buy(i) }, 'Comprar'))) : el('div', { class: 'rg-item muted' }, 'Esgotado!')),
+        el('button', { class: 'btn', onclick: closeBag }, 'Seguir viagem'));
+      stage.append(bagEl);
+    }
+
+    // ---------- achievements ----------
+    const ACH = {
+      first: ['🩸', 'Primeiro sangue', 'Derrote um monstro.'],
+      explorer: ['🧭', 'Explorador', 'Chegue ao andar 5.'],
+      veteran: ['🕯️', 'Veterano', 'Chegue ao andar 10.'],
+      king: ['👑', 'Regicida', 'Derrote o Rei Carmesim.'],
+      win_warrior: ['⚔️', 'Lâmina lendária', 'Vença como Guerreiro.'],
+      win_archer: ['🏹', 'Olho de águia', 'Vença como Arqueira.'],
+      win_mage: ['🔮', 'Arquimago', 'Vença como Mago.'],
+      nopot: ['🚱', 'Sem poção', 'Vença sem beber poção de cura.'],
+      rich: ['💰', 'Rico', 'Tenha 500 de ouro numa partida.'],
+      slayer: ['💀', 'Massacre', 'Derrote 100 monstros no total.'],
+      bomber: ['💣', 'Bombardeiro', 'Acerte 4 inimigos com uma bomba.'],
+      lvl10: ['⭐', 'Herói', 'Chegue ao nível 10.'],
+      shopper: ['🛍️', 'Cliente fiel', 'Compre 10 itens do mercador.'],
+      untouched: ['🛡️', 'Intocável', 'Passe de um andar (3+) sem levar dano.'],
+      daily: ['📅', 'Desafio cumprido', 'Vença o desafio do dia.'],
+    };
+    function ach(id) {
+      const got = ctx.store.get('rogue-ach', []);
+      if (got.includes(id) || !ACH[id]) return;
+      got.push(id); ctx.store.set('rogue-ach', got);
+      ctx.toast(`🏅 Conquista: ${ACH[id][1]}`, 2600);
+      ctx.sfx('level');
+    }
+    function showAchievements(back) {
+      const got = ctx.store.get('rogue-ach', []);
+      const o = el('div', { class: 'overlay rg-bag' },
+        el('h2', {}, `🏅 Conquistas ${got.length}/${Object.keys(ACH).length}`),
+        el('div', { class: 'rg-list' }, Object.entries(ACH).map(([k, [e, n, d]]) => el('div', { class: 'rg-item' + (got.includes(k) ? '' : ' locked') },
+          el('span', { class: 'rg-ach' }, got.includes(k) ? e : '🔒'), el('span', {}, el('b', {}, n), el('small', {}, d))))),
+        el('button', { class: 'btn', onclick: () => { o.remove(); back && back(); } }, 'Voltar'));
+      stage.append(o);
+    }
 
     // ---------- rendering ----------
     const g = canvas.getContext('2d');
@@ -719,7 +887,7 @@ PT.register({
       if (G.over !== 'dead') {
         shadow(G.p.x, G.p.y);
         const flashing = now - (hitAt.get(G.p) || 0) < 110;
-        g.drawImage(flashing ? WHITE.hero : IMG.hero, (G.p.x - cx) * T, (G.p.y - cy) * T, T, T);
+        g.drawImage(flashing ? WHITE.hero : heroImg(), (G.p.x - cx) * T, (G.p.y - cy) * T, T, T);
       }
 
       // 3) lighting: per-tile light map, scaled up smoothly (torch around the hero + wall torches)
@@ -846,6 +1014,10 @@ PT.register({
       stats.innerHTML = `<span>Andar <b>${G.depth}</b>/${MAXD}</span><span>Nv <b>${p.lvl}</b></span>` +
         `<span>⚔️ <b>${atkOf()}</b></span><span>🛡️ <b>${defOf()}</b></span><span>🪙 <b>${p.gold}</b></span>`;
       logEl.innerHTML = G.log.slice(-3).map(([t, k], i, a) => `<div class="${k}${i === a.length - 1 ? ' new' : ''}">${t}</div>`).join('');
+      const C = CLASSES[G.cls] || CLASSES.warrior;
+      skillBtn.textContent = `${C.icon} ${C.skill}` + (p.cd > 0 ? ` (${p.cd})` : '');
+      skillBtn.disabled = p.cd > 0 || !!G.over;
+      skillBtn.classList.toggle('ready', !skillBtn.disabled);
       descBtn.disabled = G.map[idx(p.x, p.y)] !== 2 || !!G.over;
       descBtn.classList.toggle('primary', !descBtn.disabled);
       draw();
@@ -956,11 +1128,38 @@ PT.register({
     });
 
     function save() { if (G && !G.over) ctx.store.set('rogue-run', G); }
-    if (window.__ptTest) window.__ptTest.rogue = { get G() { return G; }, vis: () => vis, playerTurn, descend, endTurn, useItem, newRun, bfs, MON, ITEM };
+    if (window.__ptTest) window.__ptTest.rogue = { get G() { return G; }, vis: () => vis, playerTurn, descend, endTurn, useItem, newRun, bfs, MON, ITEM, useSkill, openShop, begin, CLASSES, closeBag };
 
     function start() {
       stage.querySelectorAll('.overlay').forEach((o) => o.remove());
-      newRun(); save(); render();
+      if (!G) { newRun(); render(); } // a backdrop behind the menu
+      const daily = today();
+      const dailyBest = ctx.store.get('best:rogue-daily-' + daily);
+      let isDaily = false;
+      const menu = el('div', { class: 'overlay rg-bag rg-menu' });
+      const classCard = (k) => {
+        const C = CLASSES[k];
+        const c = el('canvas', { class: 'rg-icon big', width: 8, height: 8 }); c.getContext('2d').drawImage(IMG['hero_' + k], 0, 0);
+        return el('button', { class: 'rg-class', onclick: () => { menu.remove(); begin(k, isDaily); } },
+          c, el('span', {}, el('b', {}, `${C.icon} ${C.name}`), el('small', {}, `❤️ ${C.hp} · ⚔️ ${C.atk} · 🛡️ ${C.def}`), el('small', {}, C.desc)));
+      };
+      const dailyBtn = el('button', { class: 'btn', onclick: () => {
+        isDaily = !isDaily; dailyBtn.classList.toggle('on', isDaily);
+        dailyBtn.textContent = isDaily ? '📅 Desafio do dia: ligado' : '📅 Desafio do dia';
+        ctx.sfx('select');
+      } }, '📅 Desafio do dia');
+      menu.append(
+        el('h2', {}, '🗡️ Nova aventura'),
+        el('p', { class: 'hint' }, 'Escolha sua classe.'),
+        el('div', { class: 'rg-list' }, Object.keys(CLASSES).map(classCard)),
+        el('div', { class: 'bar', style: 'justify-content:center;flex-wrap:wrap' }, dailyBtn,
+          el('button', { class: 'btn', onclick: () => { menu.remove(); showAchievements(start); } }, '🏅 Conquistas')),
+        el('p', { class: 'hint' }, 'No desafio do dia, a masmorra é a mesma para todos hoje' + (dailyBest ? ` · seu melhor hoje: ${dailyBest} pts` : '') + '.'));
+      stage.append(menu);
+    }
+    function begin(cls, daily) {
+      stage.querySelectorAll('.overlay').forEach((o) => o.remove());
+      newRun(cls, daily); save(); render();
       if (!ctx.store.get('rogue-help')) {
         ctx.store.set('rogue-help', 1);
         ctx.overlay(stage, 'Como jogar',
