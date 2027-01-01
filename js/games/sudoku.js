@@ -3,6 +3,7 @@ PT.register({
   id: 'sudoku',
   name: 'Sudoku',
   emoji: '🔢',
+  music: 'think',
   desc: 'Preencha a grade de 1 a 9. Quatro níveis.',
   bestLabel() {
     const s = PT.store.get('sudoku-solved', 0);
@@ -139,8 +140,9 @@ PT.register({
         if (S.cur[sel] === d) return;
         pushHistory(sel);
         S.cur[sel] = d; S.notes[sel] = 0;
-        if (d !== S.sol[sel]) { S.mistakes++; ctx.buzz(60); }
-        else for (const p of PEERS[sel]) if (S.notes[p] & (1 << d)) S.notes[p] &= ~(1 << d);
+        if (d !== S.sol[sel]) { S.mistakes++; ctx.buzz(60); ctx.sfx('wrong'); }
+        else ctx.sfx('place');
+        if (d === S.sol[sel]) for (const p of PEERS[sel]) if (S.notes[p] & (1 << d)) S.notes[p] &= ~(1 << d);
       }
       save(); render(); checkWin();
     }

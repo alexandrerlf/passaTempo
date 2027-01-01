@@ -3,6 +3,7 @@ PT.register({
   id: 'lig4',
   name: 'Lig 4',
   emoji: '🟡',
+  music: 'calm',
   desc: 'Alinhe 4 peças contra o computador ou um amigo.',
   bestLabel() {
     const w = PT.store.get('c4-wins', 0), l = PT.store.get('c4-losses', 0);
@@ -80,13 +81,13 @@ PT.register({
       board[r][c] = turn;
       const h = holes[r * C + c];
       h.className = 'h p' + turn + ' drop';
-      ctx.buzz(10);
+      ctx.buzz(10); ctx.sfx('drop');
       const line = winLine(board, turn);
       if (line) {
         over = true;
         line.forEach(([rr, cc]) => holes[rr * C + cc].classList.add('win'));
         if (!vsPC() || turn === 1) setTimeout(() => ctx.confetti(), 350);
-        else ctx.shakeEl(holes[0].parentElement);
+        else { ctx.shakeEl(holes[0].parentElement); ctx.sfx('lose'); }
         let title;
         if (vsPC()) {
           const youWon = turn === 1;

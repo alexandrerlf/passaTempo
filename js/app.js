@@ -54,6 +54,9 @@
     toastTimer = setTimeout(() => t.classList.remove('show'), ms);
   }
 
+  const sfx = (name, arg) => window.PTAudio && PTAudio.sfx(name, arg);
+  const music = (name) => window.PTAudio && PTAudio.music(name);
+
   function buzz(ms = 15) {
     if (navigator.vibrate && store.get('vibrate', true)) navigator.vibrate(ms);
   }
@@ -197,6 +200,7 @@
         s: 7 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 12 });
     }
     buzz(40);
+    sfx('win');
     fxStart();
   }
 
@@ -208,12 +212,37 @@
   function setStatus(text) { $('#status').textContent = text || ''; }
 
   function register(game) { games.push(game); }
+  const pages = [];
+  function registerPage(p) { pages.push({ ...p, page: true }); }
+
+  // ---------- themes ----------
+  const THEMES = {
+    noite: { name: 'Noite', a: '#ffb547', c: '#14121f' },
+    oceano: { name: 'Oceano', a: '#4fd1ff', c: '#0c1a24' },
+    floresta: { name: 'Floresta', a: '#9be15d', c: '#111a14' },
+    vinho: { name: 'Vinho', a: '#ff8fab', c: '#1c1016' },
+    claro: { name: 'Claro', a: '#e07b00', c: '#f4f1ea' },
+  };
+  function applyTheme(t = store.get('theme', 'noite')) {
+    if (!THEMES[t]) t = 'noite';
+    document.documentElement.dataset.theme = t;
+    document.querySelector('meta[name=theme-color]').content = THEMES[t].c;
+    const light = t === 'claro';
+    document.querySelector('meta[name=color-scheme]').content = light ? 'light' : 'dark';
+    document.documentElement.style.colorScheme = light ? 'light' : 'dark';
+  }
+
+  function setChrome(home) {
+    $('#back').hidden = home;
+    $('#stats-btn').hidden = $('#set-btn').hidden = !home;
+  }
 
   function renderHome() {
     document.title = 'Passa Tempo';
     $('#title').textContent = 'Passa Tempo';
-    $('#back').hidden = true;
+    setChrome(true);
     setStatus('');
+    music(null);
     const view = $('#view');
     view.innerHTML = '';
     view.append(
@@ -247,11 +276,18 @@
     view.innerHTML = '';
     document.title = game.name + ' · Passa Tempo';
     $('#title').textContent = game.emoji + ' ' + game.name;
-    $('#back').hidden = false;
+    setChrome(false);
     setStatus('');
     window.scrollTo(0, 0);
     const cleanups = [];
-    const ctx = { el, store, record, burst, confetti, shakeEl, boardCanvas: (host, cols) => {
+    if (!game.page) {
+      // play-time statistics: count only while the game is on screen
+      store.set('stat:plays:' + game.id, store.get('stat:plays:' + game.id, 0) + 1);
+      const id = setInterval(() => { if (!document.hidden) store.set('stat:time:' + game.id, store.get('stat:time:' + game.id, 0) + 5); }, 5000);
+      cleanups.push(() => clearInterval(id));
+    }
+    music(game.music || null);
+    const ctx = { el, store, record, burst, confetti, shakeEl, sfx, music, boardCanvas: (host, cols) => {
         const bc = boardCanvas(host, cols);
         const onResize = () => bc.draw();
         window.addEventListener('resize', onResize);
@@ -271,11 +307,14 @@
     if (current) { current.cleanup(); current = null; }
     fxParts = [];
     const id = location.hash.slice(1);
-    const game = games.find((g) => g.id === id);
+    const game = games.find((g) => g.id === id) || pages.find((g) => g.id === id);
     if (game) openGame(game); else renderHome();
   }
 
   function start() {
+    applyTheme();
+    $('#stats-btn').addEventListener('click', () => { location.hash = 'estatisticas'; });
+    $('#set-btn').addEventListener('click', () => { location.hash = 'ajustes'; });
     $('#back').addEventListener('click', () => {
       if (history.length > 1 && location.hash) history.back(); else location.hash = '';
     });
@@ -290,5 +329,5 @@
     }
   }
 
-  window.PT = { register, start, el, store };
+  window.PT = { register, registerPage, start, el, store, games, THEMES, applyTheme, fmtTime, toast, sfx };
 })();

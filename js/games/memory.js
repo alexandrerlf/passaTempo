@@ -3,6 +3,7 @@ PT.register({
   id: 'memoria',
   name: 'Memória',
   emoji: '🃏',
+  music: 'calm',
   desc: 'Encontre todos os pares com o mínimo de jogadas.',
   bestLabel() {
     const v = ['4x4', '4x5', '6x6'].map((k) => [k, PT.store.get('best:memory-' + k)]).filter(([, v]) => v != null);
@@ -65,7 +66,7 @@ PT.register({
       const c = cards[i];
       if (lock || c.up || c.got) return;
       if (!t0) { t0 = Date.now(); tick = setInterval(() => { timeEl.textContent = ctx.fmtTime((Date.now() - t0) / 1000); }, 500); }
-      c.up = true; c.b.classList.add('up');
+      c.up = true; c.b.classList.add('up'); ctx.sfx('flip');
       if (!first) { first = c; return; }
       moves++; movesEl.textContent = moves;
       if (first.e === c.e) {
@@ -73,7 +74,7 @@ PT.register({
         first.b.classList.add('got'); c.b.classList.add('got');
         ctx.burst(first.b, { n: 10, speed: 160 }); ctx.burst(c.b, { n: 10, speed: 160 });
         first = null; found++;
-        ctx.buzz(15);
+        ctx.buzz(15); ctx.sfx('match');
         if (found === cards.length / 2) done();
       } else {
         lock = true;

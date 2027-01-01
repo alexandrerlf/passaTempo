@@ -610,3 +610,49 @@ main {
   10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); }
   30%, 50%, 70% { transform: translateX(-7px); } 40%, 60% { transform: translateX(7px); }
 }
+
+/* ---------- themes ---------- */
+[data-theme="oceano"] { --bg: #0c1a24; --panel: #122634; --panel-2: #1a3446; --line: #2a4b62; --text: #eaf6ff; --muted: #8fb2c8; --accent: #4fd1ff; --accent-2: #ffd166; }
+[data-theme="floresta"] { --bg: #111a14; --panel: #18251c; --panel-2: #213327; --line: #32503b; --text: #ecf7ee; --muted: #98b7a0; --accent: #9be15d; --accent-2: #ffcf70; }
+[data-theme="vinho"] { --bg: #1c1016; --panel: #2a1720; --panel-2: #3a202d; --line: #573244; --text: #fbecf2; --muted: #c49fb0; --accent: #ff8fab; --accent-2: #ffd58a; }
+[data-theme="claro"] { --bg: #f4f1ea; --panel: #ffffff; --panel-2: #e9e4da; --line: #d2cbbd; --text: #2b2633; --muted: #6f6878; --accent: #e07b00; --accent-2: #0f9d8a; --danger: #d63b4c; --good: #2f9d3f; }
+[data-theme="claro"] .btn.primary { color: #fff; }
+body { transition: background-color .3s; }
+
+.icon-btn.small { font-size: 1.1rem; padding: 0; }
+.icon-btn[hidden] { display: none; }
+
+/* ---------- settings ---------- */
+.set-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin: 0 0 12px; }
+.set-card h3 { margin: 0 0 10px; font-size: 1.05rem; }
+.set-card .bar { margin: 8px 0; flex-wrap: wrap; }
+.set-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.set-row:last-of-type { border-bottom: 0; }
+.switch { position: relative; width: 48px; height: 28px; }
+.switch input { opacity: 0; width: 100%; height: 100%; margin: 0; position: absolute; z-index: 1; cursor: pointer; }
+.switch i { position: absolute; inset: 0; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); transition: .2s; }
+.switch i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--muted); transition: .2s; }
+.switch input:checked + i { background: var(--accent); border-color: var(--accent); }
+.switch input:checked + i::after { left: 23px; background: #fff; }
+.hint { color: var(--muted); font-size: .88rem; margin: 6px 0; line-height: 1.4; }
+.theme-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.theme-dot { display: flex; align-items: center; gap: 7px; padding: 7px 12px 7px 8px; border-radius: 99px; border: 2px solid var(--line); background: var(--panel-2); font-size: .9rem; }
+.theme-dot .sw { width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(135deg, var(--c) 50%, var(--a) 50%); border: 2px solid rgba(255,255,255,.35); }
+.theme-dot.sel { border-color: var(--accent); }
+.code-box { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 8px; font: .78rem ui-monospace, monospace; resize: vertical; user-select: text; -webkit-user-select: text; word-break: break-all; }
+.btn.danger { background: var(--danger); color: #fff; border-color: transparent; }
+
+/* ---------- statistics ---------- */
+.stat-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.stat-tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 6px; text-align: center; }
+.stat-tile b { display: block; font-size: 1.35rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+.stat-tile span { color: var(--muted); font-size: .78rem; }
+.stat-list { display: flex; flex-direction: column; gap: 6px; }
+.stat-row { display: flex; gap: 10px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; }
+.stat-row .e { font-size: 1.6rem; }
+.stat-row .m { flex: 1; min-width: 0; }
+.stat-row .top { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.stat-row .top span { color: var(--muted); }
+.stat-row .meter { height: 5px; border-radius: 3px; background: var(--panel-2); margin: 5px 0 3px; overflow: hidden; }
+.stat-row .meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent-2), var(--accent)); border-radius: 3px; }
+.stat-row .sub { color: var(--muted); font-size: .78rem; }

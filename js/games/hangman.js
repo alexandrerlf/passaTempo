@@ -3,6 +3,7 @@ PT.register({
   id: 'forca',
   name: 'Forca',
   emoji: '🔤',
+  music: 'calm',
   desc: 'Adivinhe a palavra antes de completar o boneco.',
   bestLabel() { const b = PT.store.get('best:hang-streak'); return b ? 'Sequência de ' + b : null; },
   mount(view, ctx) {
@@ -98,7 +99,7 @@ PT.register({
       guessed.add(k);
       const hit = plain.includes(k);
       [k, k === 'C' ? 'Ç' : null].filter(Boolean).forEach((x) => { const b = keyBtns[x]; if (b) { b.classList.add(hit ? 'hit' : 'miss'); b.disabled = true; } });
-      if (!hit) { misses++; ctx.buzz(40); }
+      if (!hit) { misses++; ctx.buzz(40); ctx.sfx('wrong'); } else ctx.sfx('match');
       render();
       const solved = [...plain].every((ch) => ch === ' ' || ch === '-' || guessed.has(ch));
       if (solved) end(true); else if (misses >= MAX) end(false);
@@ -111,7 +112,7 @@ PT.register({
       streakEl.textContent = streak;
       render(true);
       if (win) ctx.confetti(streak > 1 && streak % 5 === 0 ? 220 : 90);
-      else ctx.shakeEl(stage);
+      else { ctx.shakeEl(stage); ctx.sfx('lose'); }
       setTimeout(() => ctx.overlay(stage, win ? '🎉 Acertou!' : '😵 Enforcado', win ? `Sequência: ${streak}` : `A palavra era ${word}`, [['Próxima', next, true]]), win ? 500 : 900);
     }
 

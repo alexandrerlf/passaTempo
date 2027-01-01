@@ -3,6 +3,7 @@ PT.register({
   id: 'cobrinha',
   name: 'Cobrinha',
   emoji: '🐍',
+  music: 'action',
   desc: 'Coma as frutas e cresça sem se morder.',
   bestLabel() {
     const a = PT.store.get('best:snake-normal'), b = PT.store.get('best:snake-easy');
@@ -110,7 +111,7 @@ PT.register({
           ctx.burst([r.left + (hx + .5) * cs, r.top + (hy + .5) * cs], food.kind === 'gold'
             ? { n: 22, colors: ['#ffd54a', '#fff', '#ffb547'], speed: 200 } : { n: 10, colors: ['#ff6b7a', '#ffb3bb'], speed: 140 }); }
         scoreEl.textContent = score;
-        ctx.buzz(10);
+        ctx.buzz(10); ctx.sfx(food.kind === 'gold' ? 'coin' : 'eat');
         speed = Math.max(65, 150 - snake.length * 2.2);
         if (snake.length >= N * N) return win();
         placeFood();
@@ -121,7 +122,7 @@ PT.register({
 
     function die() {
       alive = false; stop(); draw(true);
-      ctx.buzz(120);
+      ctx.buzz(120); ctx.sfx('lose');
       ctx.shakeEl(canvas);
       const rec = ctx.record('snake-' + mode, score);
       if (rec && score > 0) ctx.confetti();

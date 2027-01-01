@@ -3,6 +3,7 @@ PT.register({
   id: 'damas',
   name: 'Damas',
   emoji: '⚪',
+  music: 'think',
   desc: 'Regras brasileiras, contra o computador ou um amigo.',
   bestLabel() {
     const w = PT.store.get('dama-wins', 0), l = PT.store.get('dama-losses', 0);
@@ -217,7 +218,7 @@ PT.register({
       const st = apply(cur(), m);
       G.states.push(st); G.moves.push(m);
       path = [];
-      ctx.buzz(m.caps.length ? 25 : 10);
+      ctx.buzz(m.caps.length ? 25 : 10); ctx.sfx(m.caps.length ? 'hit' : 'place');
       if (!genMoves(st).length) G.over = st.turn === 'w' ? 'b' : 'w';
       else if (st.quiet >= 40) G.over = 'draw';
       save(); render();

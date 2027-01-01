@@ -3,6 +3,7 @@ PT.register({
   id: 'campo-minado',
   name: 'Campo Minado',
   emoji: '💣',
+  music: 'think',
   desc: 'Abra o campo sem explodir nenhuma mina.',
   bestLabel() {
     const parts = [['easy', 'Fácil'], ['mid', 'Médio'], ['hard', 'Difícil']]
@@ -107,7 +108,7 @@ PT.register({
       if (c.open || over) return;
       c.flag = !c.flag; flags += c.flag ? 1 : -1;
       minesEl.textContent = L.mines - flags;
-      paint(c); ctx.buzz(20);
+      paint(c); ctx.buzz(20); ctx.sfx('select');
     }
 
     function chord(i) {
@@ -134,7 +135,7 @@ PT.register({
         else if (!c.mine && c.flag) c.b.textContent = '❌';
       });
       cells[k].b.classList.add('boom');
-      ctx.buzz(200);
+      ctx.buzz(200); ctx.sfx('boom');
       ctx.shakeEl(grid);
       ctx.burst(cells[k].b, { n: 40, colors: ['#ff9f3a', '#ffd54a', '#e0414f', '#fff', '#555'], speed: 320, life: 0.9, size: 5 });
       setTimeout(() => ctx.overlay(stage, '💥 Boom!', 'Tente de novo.', [['Novo jogo', reset, true], ['Ver campo', () => {}]]), 500);

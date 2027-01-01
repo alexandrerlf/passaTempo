@@ -1,11 +1,13 @@
 /* Service worker: cache every file on install so the whole app works offline. */
-const VERSION = 'pt-v5';
+const VERSION = 'pt-v6';
 const FILES = [
   './',
   'index.html',
   'manifest.webmanifest',
   'css/style.css',
   'js/app.js',
+  'js/audio.js',
+  'js/pages.js',
   'js/games/snake.js',
   'js/games/mines.js',
   'js/games/sudoku.js',

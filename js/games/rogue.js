@@ -3,6 +3,7 @@ PT.register({
   id: 'masmorra',
   name: 'Masmorra',
   emoji: '🗡️',
+  music: 'dungeon',
   desc: 'Roguelike em pixel art: desça 10 andares e derrote o chefe.',
   bestLabel() {
     const d = PT.store.get('best:rogue-depth'), w = PT.store.get('rogue-wins', 0);
@@ -318,13 +319,13 @@ PT.register({
       for (const it of here) {
         const def = ITEM[it.id];
         if (it.id === 'gold') {
-          G.p.gold += it.n; say(`+${it.n} de ouro`, 'gold');
+          G.p.gold += it.n; say(`+${it.n} de ouro`, 'gold'); ctx.sfx('coin');
           burst(G.p.x, G.p.y, { n: 8, colors: [PAL.y, '#fff'], speed: 2, up: 2, grav: 3, life: 0.5 });
         } else if (def.slot) {
           const cur = G.p[def.slot];
           if (!cur || def.bonus > ITEM[cur].bonus) {
             G.p[def.slot] = it.id;
-            say(`Você equipou: ${def.name} (+${def.bonus} ${def.slot === 'weapon' ? 'ATQ' : 'DEF'})`, 'good');
+            ctx.sfx('select'); say(`Você equipou: ${def.name} (+${def.bonus} ${def.slot === 'weapon' ? 'ATQ' : 'DEF'})`, 'good');
           } else {
             const coins = def.bonus * 5;
             G.p.gold += coins;
@@ -332,7 +333,7 @@ PT.register({
           }
         } else {
           if (G.p.inv.length >= BAG) { say('Mochila cheia! ' + def.name + ' ficou no chão.', 'bad'); continue; }
-          G.p.inv.push(it.id); say('Você pegou: ' + def.name, 'good');
+          G.p.inv.push(it.id); say('Você pegou: ' + def.name, 'good'); ctx.sfx('pop');
         }
         G.items.splice(G.items.indexOf(it), 1);
       }
@@ -342,7 +343,7 @@ PT.register({
     function attackMon(m) {
       const d = MON[m.k];
       m.awake = true;
-      if (Math.random() < 0.1 || (d.dodge && Math.random() < d.dodge)) { say(`Você errou ${d.name}.`); popup(m.x, m.y, 'errou', PAL.g); return; }
+      if (Math.random() < 0.1 || (d.dodge && Math.random() < d.dodge)) { say(`Você errou ${d.name}.`); ctx.sfx('move'); popup(m.x, m.y, 'errou', PAL.g); return; }
       const crit = Math.random() < 0.1;
       const dmg = Math.max(1, (atkOf() + rint(-1, 1) - d.def) * (crit ? 2 : 1));
       m.hp -= dmg;
@@ -350,7 +351,7 @@ PT.register({
       popup(m.x, m.y, (crit ? '‼' : '') + dmg, crit ? PAL.y : PAL.w);
       burst(m.x, m.y, { n: crit ? 12 : 6, colors: ['#fff', PAL.y, PAL.o], speed: crit ? 5 : 3.5, grav: 4, life: 0.35 });
       if (crit) shakeScreen(1.5);
-      ctx.buzz(12);
+      ctx.buzz(12); ctx.sfx(crit ? 'crit' : 'hit');
       if (m.hp <= 0) killMon(m);
       else say(`Você acerta ${d.name} (${dmg}).`);
     }
@@ -379,7 +380,7 @@ PT.register({
         say(`⭐ Nível ${G.p.lvl}! Mais vida e força.`, 'lvl');
         popup(G.p.x, G.p.y, 'NÍVEL ' + G.p.lvl, PAL.y);
         burst(G.p.x, G.p.y, { n: 30, colors: [PAL.y, '#fff', PAL.o], speed: 2.5, up: 3, grav: -1.5, life: 1.1, spread: 0.9 });
-        ctx.buzz(60);
+        ctx.buzz(60); ctx.sfx('level');
       }
     }
 
@@ -390,10 +391,10 @@ PT.register({
       burst(G.p.x, G.p.y, { n: 6, colors: [PAL.r, PAL.R], speed: 3, grav: 8, life: 0.45 });
       shakeScreen(Math.min(4, 1 + dmg / 4));
       fx.push({ flash: true, t0: performance.now() }); animate();
-      ctx.buzz(35);
+      ctx.buzz(35); ctx.sfx('hurt');
       if (G.p.hp <= 0) {
         G.p.hp = 0;
-        G.over = 'dead';
+        G.over = 'dead'; ctx.sfx('lose');
         G.killedBy = src;
       }
     }
@@ -421,7 +422,7 @@ PT.register({
         }
         const dd = Math.max(Math.abs(m.x - G.p.x), Math.abs(m.y - G.p.y));
         if (d.ranged && sees && dd <= 6 && Math.random() < (d.boss ? 0.45 : 0.6)) {
-          projectile(m.x, m.y, G.p.x, G.p.y, d.ranged);
+          projectile(m.x, m.y, G.p.x, G.p.y, d.ranged); ctx.sfx(d.ranged === 'bolt' ? 'magic' : 'shoot');
           if (Math.random() < 0.25) { say(`${d.name} atira e erra.`); continue; }
           const dmg = Math.max(1, m.atk - 1 + rint(-1, 1) - defOf());
           say(`${d.name} atinge você de longe (${dmg}).`, 'bad');
@@ -468,7 +469,7 @@ PT.register({
         : `Você desce ao andar ${G.depth}${newZone ? ' e entra na ' + zoneOf(G.depth).name : ''}.`, 'info');
       parts = []; fx = [];
       ctx.record('rogue-depth', G.depth);
-      ctx.buzz(30);
+      ctx.buzz(30); ctx.sfx('door');
       save(); render();
     }
 
@@ -476,18 +477,19 @@ PT.register({
       const id = G.p.inv[i];
       const p = G.p;
       switch (id) {
-        case 'heal': {
+        case 'heal': { ctx.sfx('heal');
           const h = Math.min(p.maxHp - p.hp, 8 + Math.ceil(p.maxHp * 0.2));
           p.hp += h; say(`Você se cura em ${h}.`, 'good'); popup(p.x, p.y, '+' + h, PAL.G);
           burst(p.x, p.y, { n: 16, colors: [PAL.G, '#b6ffc1', '#fff'], speed: 1.2, up: 2.5, grav: -1, life: 0.9, spread: 0.8 }); break;
         }
-        case 'str': p.atk += 1; say('Força aumentada! ATQ +1', 'good'); burst(p.x, p.y, { n: 14, colors: [PAL.b, '#bfe0ff'], speed: 2, up: 2, grav: -1, life: 0.8 }); break;
-        case 'life': p.maxHp += 6; p.hp = p.maxHp; say('Vida máxima +6 e cura total!', 'good'); burst(p.x, p.y, { n: 22, colors: [PAL.p, '#f0c8ff', '#fff'], speed: 2, up: 2.5, grav: -1.2, life: 1, spread: 0.8 }); break;
-        case 'map': G.map.forEach((t, k) => { if (t > 0) G.seen[k] = 1; }); say('O mapa do andar se revela.', 'info'); break;
+        case 'str': ctx.sfx('magic'); p.atk += 1; say('Força aumentada! ATQ +1', 'good'); burst(p.x, p.y, { n: 14, colors: [PAL.b, '#bfe0ff'], speed: 2, up: 2, grav: -1, life: 0.8 }); break;
+        case 'life': ctx.sfx('heal'); p.maxHp += 6; p.hp = p.maxHp; say('Vida máxima +6 e cura total!', 'good'); burst(p.x, p.y, { n: 22, colors: [PAL.p, '#f0c8ff', '#fff'], speed: 2, up: 2.5, grav: -1.2, life: 1, spread: 0.8 }); break;
+        case 'map': ctx.sfx('magic'); G.map.forEach((t, k) => { if (t > 0) G.seen[k] = 1; }); say('O mapa do andar se revela.', 'info'); break;
         case 'tele': {
           const spots = [];
           G.map.forEach((t, k) => { if (t === 1 && !monAt(k % W, (k / W) | 0)) spots.push(k); });
           const k = pick(spots);
+          ctx.sfx('magic');
           burst(p.x, p.y, { n: 16, colors: [PAL.c, '#fff'], speed: 2.5, grav: 0, life: 0.6 });
           p.x = k % W; p.y = (k / W) | 0;
           burst(p.x, p.y, { n: 16, colors: [PAL.c, '#fff'], speed: 2.5, grav: 0, life: 0.6 });
@@ -498,6 +500,7 @@ PT.register({
           if (!hit.length) { ctx.toast('Nenhum inimigo por perto'); return; }
           say(`💥 A bomba atinge ${hit.length} inimigo(s)!`, 'good');
           fx.push({ boom: true, x: p.x, y: p.y, t0: performance.now() });
+          ctx.sfx('boom');
           burst(p.x, p.y, { n: 50, colors: [PAL.o, PAL.y, '#fff', PAL.r], speed: 7, grav: 2, life: 0.6, spread: 0.5, size: 1.4 });
           burst(p.x, p.y, { n: 20, colors: ['#5d5875', '#3b3460', '#a49fc0'], speed: 2, up: 1, grav: -0.8, life: 1.2, spread: 1.5, size: 2 });
           shakeScreen(5);

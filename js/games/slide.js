@@ -3,6 +3,7 @@ PT.register({
   id: 'deslizante',
   name: 'Deslizante',
   emoji: '🧩',
+  music: 'think',
   desc: 'Deslize as peças até ordenar os números.',
   bestLabel() {
     const v = [3, 4, 5].map((n) => [n, PT.store.get('best:slide-' + n)]).filter(([, x]) => x != null);
@@ -78,6 +79,7 @@ PT.register({
       else return;
       if (!t0) { t0 = Date.now(); tick = setInterval(() => { timeEl.textContent = ctx.fmtTime((Date.now() - t0) / 1000); }, 500); }
       let cur = g;
+      ctx.sfx('move');
       while (cur !== i) { const nx = cur + step; tiles[cur] = tiles[nx]; tiles[nx] = 0; cur = nx; moves++; }
       movesEl.textContent = moves;
       render();

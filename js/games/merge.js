@@ -3,6 +3,7 @@ PT.register({
   id: 'dobra',
   name: 'Dobra',
   emoji: '🧮',
+  music: 'calm',
   desc: 'Deslize e junte números iguais até 2048.',
   bestLabel() { const b = PT.store.get('best:merge'); return b ? b + ' pontos' : null; },
   mount(view, ctx) {
@@ -64,6 +65,7 @@ PT.register({
         d.setAttribute('style', pos(t.x, t.y) + ';' + style(t.v));
         d.textContent = t.v;
         if (t.merged || t.fresh) { d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop'); }
+        if (t.merged) ctx.sfx('merge', Math.log2(t.v));
         if (t.merged && t.v >= 64) setTimeout(() => ctx.burst(d, { n: Math.min(30, 4 + Math.log2(t.v) * 2), speed: 90 + Math.log2(t.v) * 12 }), 90);
         t.merged = t.fresh = false;
       }
@@ -104,6 +106,7 @@ PT.register({
       }
       if (!moved) { tiles.forEach((t) => { t.merged = false; }); return; }
       prev = snapshot;
+      ctx.sfx('move');
       // animate the absorbed tile sliding before removing it
       tiles.filter((t) => removed.has(t.id)).forEach((t) => {
         const d = board.querySelector(`[data-id="${t.id}"]`);

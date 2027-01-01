@@ -3,6 +3,7 @@ PT.register({
   id: 'xadrez',
   name: 'Xadrez',
   emoji: '♟️',
+  music: 'think',
   desc: 'Contra o computador (3 níveis) ou com um amigo.',
   bestLabel() {
     const w = PT.store.get('chess-wins', 0), l = PT.store.get('chess-losses', 0), d = PT.store.get('chess-draws', 0);
@@ -298,7 +299,7 @@ PT.register({
       const st = apply(cur(), m);
       G.states.push(st); G.moves.push(m); G.keys.push(key(st));
       sel = -1;
-      ctx.buzz(m.cap ? 25 : 10);
+      ctx.buzz(m.cap ? 25 : 10); ctx.sfx(m.cap ? 'hit' : 'place');
       G.over = result(st);
       save(); render();
       if (G.over) return finish();

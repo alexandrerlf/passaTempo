@@ -3,6 +3,7 @@ PT.register({
   id: 'paciencia',
   name: 'Paciência',
   emoji: '♠️',
+  music: 'calm',
   desc: 'O clássico de cartas. Toque numa carta para movê-la.',
   bestLabel() { const w = PT.store.get('sol-wins', 0); return w ? w + ' vitória(s)' : null; },
   mount(view, ctx) {
@@ -63,7 +64,7 @@ PT.register({
     }
 
     function commit() {
-      S.moves++;
+      S.moves++; ctx.sfx('flip');
       // flip newly exposed tableau cards
       S.tab.forEach((p) => { if (p.length && !p[p.length - 1].up) p[p.length - 1].up = true; });
       save(); render();
@@ -122,7 +123,7 @@ PT.register({
       const run = cardsFrom(src);
       if (!run.length || !run[0].up) return;
       const opts = destinations(src);
-      if (!opts.length) { ctx.buzz(30); flash(src); return; }
+      if (!opts.length) { ctx.buzz(30); ctx.sfx('wrong'); flash(src); return; }
       const key = src.pile + (src.i ?? '') + ':' + (src.k ?? '');
       const n = (nextTarget[key] || 0) % opts.length;
       const dst = opts[n];
