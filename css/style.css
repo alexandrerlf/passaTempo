@@ -656,3 +656,11 @@ body { transition: background-color .3s; }
 .stat-row .meter { height: 5px; border-radius: 3px; background: var(--panel-2); margin: 5px 0 3px; overflow: hidden; }
 .stat-row .meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent-2), var(--accent)); border-radius: 3px; }
 .stat-row .sub { color: var(--muted); font-size: .78rem; }
+
+/* ---------- blocos ---------- */
+.bk-stage { display: flex; justify-content: center; align-items: flex-start; flex: 0 0 auto; }
+.bk-canvas { border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.06); touch-action: none; }
+.bk-controls { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
+.bk-btn { height: 52px; font-size: 1.35rem; padding: 0; touch-action: none; }
+.bk-btn.hard { background: var(--accent); color: #241a05; }
+.spacer { flex: 1; }
