@@ -1,5 +1,5 @@
 /* Service worker: cache every file on install so the whole app works offline. */
-const VERSION = 'pt-v12-identidade';
+const VERSION = 'pt-v13-icones';
 const FILES = [
   './',
   'index.html',
