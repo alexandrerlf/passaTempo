@@ -393,11 +393,11 @@ PT.register({
           const s = sqAt(i), [r, c] = RC(s), p = st.b[s];
           const x = (i & 7) * cell, y = (i >> 3) * cell, cx = x + cell / 2, cy = y + cell / 2;
           const dark = (r + c) % 2 === 1, isLast = last && (s === last.from || s === last.to);
-          g.fillStyle = s === sel ? '#5ee0c1' : isLast ? (dark ? '#c9ab5c' : '#f0dc8c') : (dark ? '#7d70b4' : '#d9d2ee');
+          g.fillStyle = s === sel ? '#22B98A' : isLast ? (dark ? '#E8B84B' : '#FFEFC4') : (dark ? '#B79CE0' : '#F3E3C8');
           g.fillRect(x, y, cell + 0.5, cell + 0.5);
           if (s === chk) {
             const grad = g.createRadialGradient(cx, cy, 0, cx, cy, cell * 0.6);
-            grad.addColorStop(0, '#ff6b7a'); grad.addColorStop(0.55, '#ff6b7a'); grad.addColorStop(1, '#b83347');
+            grad.addColorStop(0, '#FF6B4A'); grad.addColorStop(0.55, '#FF6B4A'); grad.addColorStop(1, '#E8502F');
             g.fillStyle = grad; g.fillRect(x, y, cell, cell);
           }
           // coordinates along the bottom row and left column

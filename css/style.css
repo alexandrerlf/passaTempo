@@ -794,3 +794,142 @@ h1, h2, h3, .card .name, .btn, .pill b, .stat-tile b {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* ---------- telas internas dos jogos (identidade: folha de caderno + adesivo) ---------- */
+:root {
+  --sheet: #FFFDF8;          /* folha do tabuleiro */
+  --sheet-2: #FFEAD2;        /* célula/peça em repouso */
+  --sheet-line: #F0DCC0;
+  --sticker: rgba(46,36,64,.85);
+  --sel: #22B98A;
+  --sel-soft: #D9F5E9;
+  --peer: #FFF3DC;
+  --same: #FFEFC4;
+}
+[data-theme="noite"], [data-theme="oceano"], [data-theme="floresta"], [data-theme="vinho"] {
+  --sheet: var(--panel); --sheet-2: var(--panel-2); --sheet-line: var(--line);
+  --sticker: rgba(0,0,0,.55); --sel-soft: #173D31; --peer: rgba(255,255,255,.06); --same: rgba(255,182,39,.22);
+}
+.brand-tico.game-tile {
+  width: 44px; height: 44px; padding: 6px; border-radius: 14px;
+  border: 2px solid var(--sticker); box-shadow: 0 3px 0 var(--sticker);
+}
+.bar .pill { min-height: 38px; display: inline-flex; align-items: center; gap: 4px; }
+.help { font-weight: 600; }
+
+/* folha do tabuleiro: borda ameixa + sombra de adesivo */
+.snake-canvas, .merge, .slide, .sudoku, .c4, .board8,
+.bk-canvas, .pf-canvas, .td-canvas, .ws-canvas, .rg-canvas {
+  border: 2px solid var(--sticker);
+  border-radius: 20px;
+  box-shadow: 0 4px 0 var(--sticker), 0 16px 30px -20px rgba(46,36,64,.45);
+  background: var(--sheet);
+}
+.snake-canvas, .merge, .slide { background: var(--sheet); }
+.dpad button, .bk-btn, .pf-btn {
+  border: 2px solid var(--line); background: var(--panel); border-radius: 16px;
+  box-shadow: 0 3px 0 rgba(46,36,64,.18); font-family: "Baloo 2", sans-serif; font-weight: 800;
+}
+.dpad button:active, .bk-btn:active { transform: translateY(2px); box-shadow: none; background: var(--panel-2); }
+.bk-btn.hard, .pf-btn.jump { background: var(--accent); color: #fff; border-color: var(--sticker);
+  box-shadow: 0 4px 0 var(--sticker); }
+
+/* campo minado */
+.mines .c { background: var(--sheet-2); border: 1.5px solid var(--sheet-line); border-radius: 7px;
+  font-family: "Baloo 2", sans-serif; }
+.mines .c.open { background: var(--sheet); border-color: transparent; }
+.mines .c.boom { background: var(--danger); }
+.mines .n1 { color: #2F7FC4; } .mines .n2 { color: #0E9E77; } .mines .n3 { color: #E8502F; }
+.mines .n4 { color: #6E57C9; } .mines .n5 { color: #D98A00; } .mines .n6 { color: #128C7E; }
+.mines .n7 { color: var(--text); } .mines .n8 { color: var(--muted); }
+
+/* sudoku */
+.sudoku { background: var(--sheet-line); border: 2px solid var(--sticker); border-radius: 16px; }
+.sudoku .s { background: var(--sheet); color: #2F7FC4; font-family: "Baloo 2", sans-serif; }
+.sudoku .s.given { color: var(--text); }
+.sudoku .s.peer { background: var(--peer); }
+.sudoku .s.same { background: var(--same); }
+.sudoku .s.sel { background: var(--sel-soft); box-shadow: inset 0 0 0 2.5px var(--sel); }
+.sudoku .s.bx { box-shadow: inset 2px 0 0 var(--muted); }
+.sudoku .s.by { box-shadow: inset 0 2px 0 var(--muted); }
+.sudoku .s.sel.bx { box-shadow: inset 0 0 0 2.5px var(--sel), inset 2px 0 0 var(--muted); }
+.numpad button, .kbd button {
+  border: 2px solid var(--line); background: var(--panel); border-radius: 12px;
+  box-shadow: 0 3px 0 rgba(46,36,64,.15); font-family: "Baloo 2", sans-serif;
+}
+.numpad button:active, .kbd button:active { transform: translateY(2px); box-shadow: none; }
+
+/* dobra */
+.merge .slot { background: var(--sheet-2); border-radius: 14px; }
+.merge .tile { border-radius: 14px; border: 2px solid rgba(46,36,64,.35);
+  font-family: "Baloo 2", sans-serif; }
+
+/* memória */
+.memory .m { border-radius: 16px; }
+.memory .m .f, .memory .m .b { border-radius: 16px; border: 2px solid var(--sticker); }
+.memory .m .b { background: linear-gradient(155deg,#FFC24B,#FF6B4A 62%,#F272B5); color: #FFFDF8; }
+.memory .m .f { background: var(--sheet); }
+.memory .m.got .f { background: var(--sel-soft); border-color: var(--sel); }
+
+/* forca */
+.hang-word span { border-bottom: 3.5px solid var(--accent); font-family: "Baloo 2", sans-serif; }
+.hang-cat { color: var(--accent); }
+.kbd button.hit { background: var(--sel); color: #fff; border-color: var(--sticker); }
+.kbd button.miss { background: var(--panel-2); color: var(--muted); opacity: .55; box-shadow: none; }
+
+/* lig 4 */
+.c4 { background: #3E9BE9; border-radius: 22px; padding: 10px; }
+.c4 .h { background: var(--sheet); box-shadow: inset 0 2px 0 rgba(46,36,64,.18); }
+.c4 .h.p1 { background: #FF6B4A; box-shadow: inset 0 -3px 0 rgba(46,36,64,.3); }
+.c4 .h.p2 { background: #FFB627; box-shadow: inset 0 -3px 0 rgba(46,36,64,.3); }
+.c4 .h.win { box-shadow: 0 0 0 3px #FFFDF8 inset, 0 0 0 5px #2E2440 inset; }
+
+/* paciência */
+.cd { background: #FFFDF8; border: 1.5px solid #E4D5B8; border-radius: 8px;
+  box-shadow: 0 2px 0 rgba(46,36,64,.15); font-family: "Baloo 2", sans-serif; }
+.cd.red { color: #E8502F; }
+.cd.back { background: linear-gradient(155deg,#FFC24B,#FF6B4A 62%,#F272B5); border-color: var(--sticker); }
+.cd.sel { outline: 3px solid var(--sel); }
+.cd.hint { outline: 3px solid #FFB627; }
+.pile.empty, .pile.slot { border: 2px dashed var(--line); border-radius: 8px; }
+
+/* deslizante */
+.slide .t { background: linear-gradient(145deg,#FF8A5C,#FF6B4A); color: #FFFDF8;
+  border: 2px solid rgba(46,36,64,.4); border-radius: 14px; font-family: "Baloo 2", sans-serif;
+  box-shadow: 0 3px 0 rgba(46,36,64,.35); }
+.slide .t.ok { background: linear-gradient(145deg,#2FD3A2,#22B98A); }
+
+/* xadrez e damas */
+.board8 { border-radius: 16px; }
+.caps b { font-family: "Baloo 2", sans-serif; }
+
+/* masmorra: HUD na paleta (o mapa segue noturno, é o clima do jogo) */
+.rg-hp { background: var(--panel-2); border: 2px solid var(--line); border-radius: 999px; height: 22px; }
+.rg-hpfill { background: linear-gradient(90deg,#E8502F,#FF6B4A); }
+.rg-xp { height: 6px; background: var(--panel-2); border-radius: 999px; }
+.rg-xpfill { background: #FFB627; }
+.rg-canvas { background: #211A38; border-radius: 16px; }
+.rg-item, .rg-class { border: 2px solid var(--line); border-radius: 16px; background: var(--panel); }
+.rg-skill.ready { background: linear-gradient(135deg,#8B6FD8,#FF6B4A); }
+
+/* caça-palavras e pixel */
+.ws-word { border: 2px solid var(--line); background: var(--panel); }
+.ws-word.found { background: var(--sel-soft); }
+.nono-thumb { border: 2px solid var(--line); border-radius: 14px; background: var(--panel); }
+.nono-thumb.done { border-color: var(--sel); background: var(--sel-soft); }
+.ws-select { border: 2px solid var(--line); border-radius: 12px; background: var(--panel); font-weight: 700; }
+
+/* defesa */
+.td-opt, .td-info { border: 2px solid var(--line); border-radius: 16px; background: var(--panel); }
+.td-opt small { color: #D98A00; font-weight: 800; }
+
+/* overlay de fim/pausa: cartão de papel com o Tico */
+.overlay {
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(3px);
+}
+.overlay-tico { width: 84px; height: 84px; animation: tico-bob 1.6s ease-in-out infinite; }
+.overlay-lose .overlay-tico { animation: none; opacity: .85; transform: rotate(-6deg); }
+@keyframes tico-bob { 50% { transform: translateY(-7px) rotate(3deg); } }
+.overlay h2 { font-family: "Baloo 2", sans-serif; }
+.overlay .bar .btn { min-width: 128px; }

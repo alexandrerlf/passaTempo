@@ -28,13 +28,13 @@ PT.register({
 
     function pos(x, y) { return `left:${2.4 + x * 24}%;top:${2.4 + y * 24}%`; }
 
-    const COLORS = ['#3b3460', '#4a4280', '#5b4fa0', '#7a5bc4', '#a35bc4', '#d45b9e', '#ff6b7a', '#ff8f5a', '#ffb547', '#ffd54a', '#7be07b', '#5ee0c1', '#4ac7ff'];
+    const COLORS = ['#F3E3C8', '#FFEFC4', '#FFD98A', '#FFB627', '#FF9E57', '#FF6B4A', '#F272B5', '#D45BA8', '#8B6FD8', '#6E57C9', '#3E9BE9', '#22B98A', '#0E6E4E'];
     function style(v) {
       const k = Math.log2(v) - 1;
       const bg = COLORS[Math.min(k, COLORS.length - 1)];
-      const dark = k >= 8;
+      const dark = k < 5; // tiles claros levam texto ameixa; os saturados, branco
       const size = v >= 1024 ? 'font-size:clamp(.9rem,5vw,1.5rem);' : v >= 128 ? 'font-size:clamp(1rem,6vw,1.8rem);' : '';
-      return `background:${bg};color:${dark ? '#241a05' : '#f1eefb'};${size}`;
+      return `background:${bg};color:${dark ? '#2E2440' : '#FFFDF8'};${size}`;
     }
 
     function spawn() {

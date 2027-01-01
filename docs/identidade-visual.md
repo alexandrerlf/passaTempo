@@ -13,11 +13,19 @@ Nunito, ícones-adesivo dos 17 jogos em tiles pastel.
 - Ícones: `assets/icons/games/*.svg`, `assets/icons/ui/*.svg`, sprite em
   `assets/icons/sprite.svg`; marca em `assets/brand/`; metadados em `games.json`
 
-## Pendência: PNGs do ícone do app
+## PNGs do ícone do app
 
-Os PNGs em `icons/` ainda são da identidade antiga (binários não sobem pelo
-conector). Os SVGs novos já estão no manifest; para regenerar os PNGs:
+Regenerados com `tools/gerar-icones.mjs` (cache `pt-v13-icones`). Se o SVG
+do ícone mudar, rode de novo: `npm i -D sharp && node tools/gerar-icones.mjs`,
+suba a versão do cache em `sw.js` e commite os PNGs.
 
-    npm i -D sharp && node tools/gerar-icones.mjs
+## Telas internas dos jogos
 
-Depois suba a versão do cache em `sw.js` e faça commit dos PNGs.
+Sistema compartilhado no fim de `css/style.css`: tabuleiros como folha de
+caderno (`--sheet`) com borda ameixa e sombra de adesivo, peças/células na
+paleta pôr do sol, seleção em Menta, cabeçalho do jogo com o tile do
+ícone-adesivo e overlay de fim/pausa com o Tico (sem emoji no título).
+Canvas alinhados por troca de constantes: Cobrinha, Blocos, Saltos (céu pôr
+do sol), Defesa (mapas pastel), Xadrez/Damas (casas areia/uva), Dobra
+(progressão pôr do sol) e Caça-palavras. A Masmorra mantém o mapa noturno
+de propósito; só o HUD entrou na paleta. Cache `pt-v14-telas-internas`.

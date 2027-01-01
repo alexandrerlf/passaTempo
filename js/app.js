@@ -129,8 +129,14 @@
   }
 
   function overlay(stage, title, text, buttons) {
-    const o = el('div', { class: 'overlay' },
-      el('h2', {}, title),
+    // Identidade: Tico aparece nas telas de fim/pausa, sem emoji no título.
+    const mood = /🎉|🏆|👑|🏰|🏁|🎨|Vitória|Acertou|zerou|venceu|Resolvido|limpo|todas/.test(title) ? 'win'
+      : /💥|💀|😵|🏚|morreu|caiu|Enforcado|Boom|Fim/.test(title) ? 'lose'
+      : /⏸|Pausa/.test(title) ? 'pause' : null;
+    const clean = title.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, '');
+    const o = el('div', { class: 'overlay' + (mood ? ' overlay-' + mood : '') },
+      mood ? el('img', { class: 'overlay-tico', src: 'assets/brand/tico.svg', alt: '', width: 84, height: 84 }) : null,
+      el('h2', {}, clean),
       text ? el('p', {}, text) : null,
       el('div', { class: 'bar', style: 'justify-content:center' },
         buttons.map(([label, fn, primary]) =>
@@ -165,7 +171,7 @@
 
   // ---------- screen effects shared by all games: particle bursts, confetti, shake ----------
   let fxCv = null, fxG = null, fxParts = [], fxRaf = 0, fxLast = 0;
-  const FX_COLORS = ['#ffb547', '#5ee0c1', '#ff6b7a', '#7be07b', '#4ac7ff', '#c58bff', '#ffd54a', '#ffffff'];
+  const FX_COLORS = ['#FFB627', '#22B98A', '#FF6B4A', '#3E9BE9', '#8B6FD8', '#F272B5', '#FFC24B', '#FFF4E4'];
   function fxEnsure() {
     if (fxCv) return;
     fxCv = el('canvas', { class: 'fx-layer', 'aria-hidden': 'true' });
@@ -264,7 +270,8 @@
   function renderHome() {
     document.title = 'Passa Tempo';
     $('#title').innerHTML = 'Passa <span class="tempo">Tempo</span>';
-    $('#brand-tico').hidden = false;
+    const brand = $('#brand-tico');
+    brand.src = 'assets/brand/tico.svg'; brand.classList.remove('game-tile'); brand.style.background = ''; brand.hidden = false;
     setChrome(true);
     setStatus('');
     music(null);
@@ -318,7 +325,10 @@
     view.innerHTML = '';
     document.title = game.name + ' · Passa Tempo';
     $('#title').textContent = game.name;
-    $('#brand-tico').hidden = true;
+    const brand = $('#brand-tico');
+    if (game.page) { brand.src = 'assets/brand/tico.svg'; brand.classList.remove('game-tile'); brand.style.background = ''; brand.hidden = false; }
+    else { const [icon, tile] = iconFor(game); brand.src = 'assets/icons/games/' + icon + '.svg';
+      brand.classList.add('game-tile'); brand.style.background = tile; brand.hidden = false; }
     setChrome(false);
     setStatus('');
     window.scrollTo(0, 0);

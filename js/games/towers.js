@@ -23,9 +23,9 @@ PT.register({
       return m.map((r) => r.join(''));
     }
     const MAPS = [
-      { name: 'Campina', grass: '#2f6b3a', grass2: '#357a41', road: '#b8925a', m: fromWaypoints([[1, 0], [1, 2], [7, 2], [7, 5], [1, 5], [1, 8], [6, 8], [6, 12]]) },
-      { name: 'Deserto', grass: '#b0874a', grass2: '#bb9252', road: '#7a5a34', m: fromWaypoints([[4, 0], [4, 2], [1, 2], [1, 6], [3, 6], [3, 4], [8, 4], [8, 9], [6, 9], [6, 8], [1, 8], [1, 11], [6, 11], [6, 12]]) },
-      { name: 'Gelo', grass: '#8fb7cf', grass2: '#9cc3da', road: '#4d6b86', m: fromWaypoints([[0, 1], [7, 1], [7, 4], [1, 4], [1, 7], [7, 7], [7, 10], [2, 10], [2, 12]]) },
+      { name: 'Campina', grass: '#8FD8B2', grass2: '#7CCCA2', road: '#E8C98F', m: fromWaypoints([[1, 0], [1, 2], [7, 2], [7, 5], [1, 5], [1, 8], [6, 8], [6, 12]]) },
+      { name: 'Deserto', grass: '#FFD98A', grass2: '#F5C96B', road: '#D9A05B', m: fromWaypoints([[4, 0], [4, 2], [1, 2], [1, 6], [3, 6], [3, 4], [8, 4], [8, 9], [6, 9], [6, 8], [1, 8], [1, 11], [6, 11], [6, 12]]) },
+      { name: 'Gelo', grass: '#DFF1FD', grass2: '#C4E4FA', road: '#8FC3EA', m: fromWaypoints([[0, 1], [7, 1], [7, 4], [1, 4], [1, 7], [7, 7], [7, 10], [2, 10], [2, 12]]) },
     ];
     const TOWERS = {
       arrow: { name: 'Arqueiros', icon: '🏹', cost: 50, color: '#8a6a3a', top: '#c9a15a', lv: [
@@ -332,10 +332,10 @@ PT.register({
       const line = (w, c) => { b.strokeStyle = c; b.lineWidth = w; b.beginPath(); path.forEach(([x, y], i) => (i ? b.lineTo : b.moveTo).call(b, (x + 0.5) * cs, (y + 0.5) * cs)); b.stroke(); };
       line(cs * 0.86, 'rgba(0,0,0,.25)'); line(cs * 0.78, M.road); line(cs * 0.5, 'rgba(255,255,255,.07)');
       const [ex, ey] = path[path.length - 1];
-      b.fillStyle = '#6b6488'; b.fillRect((ex + 0.15) * cs, (ey + 0.2) * cs, cs * 0.7, cs * 0.7);
-      b.fillStyle = '#8a83a8'; for (let i = 0; i < 3; i++) b.fillRect((ex + 0.15 + i * 0.25) * cs, (ey + 0.08) * cs, cs * 0.18, cs * 0.18);
-      b.fillStyle = '#3b3460'; b.fillRect((ex + 0.4) * cs, (ey + 0.55) * cs, cs * 0.2, cs * 0.35);
-      b.fillStyle = '#e0414f'; b.fillRect((ex + 0.48) * cs, (ey - 0.25) * cs, cs * 0.2, cs * 0.12);
+      b.fillStyle = '#8B6FD8'; b.fillRect((ex + 0.15) * cs, (ey + 0.2) * cs, cs * 0.7, cs * 0.7);
+      b.fillStyle = '#B79CE0'; for (let i = 0; i < 3; i++) b.fillRect((ex + 0.15 + i * 0.25) * cs, (ey + 0.08) * cs, cs * 0.18, cs * 0.18);
+      b.fillStyle = '#2E2440'; b.fillRect((ex + 0.4) * cs, (ey + 0.55) * cs, cs * 0.2, cs * 0.35);
+      b.fillStyle = '#FF6B4A'; b.fillRect((ex + 0.48) * cs, (ey - 0.25) * cs, cs * 0.2, cs * 0.12);
     }
     function draw(now) {
       if (!bg) drawBg();

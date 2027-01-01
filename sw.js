@@ -1,5 +1,5 @@
 /* Service worker: cache every file on install so the whole app works offline. */
-const VERSION = 'pt-v13-icones';
+const VERSION = 'pt-v14-telas-internas';
 const FILES = [
   './',
   'index.html',
