@@ -672,3 +672,14 @@ body { transition: background-color .3s; }
 .ws-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 12px; }
 .ws-word { padding: 4px 10px; border-radius: 99px; background: var(--panel-2); font-weight: 700; font-size: .85rem; letter-spacing: .5px; border: 2px solid transparent; transition: .3s; }
 .ws-word.found { border-color: var(--c); color: var(--muted); text-decoration: line-through; text-decoration-color: var(--c); }
+
+/* ---------- pixel (nonograma) ---------- */
+.nono-stage { display: flex; justify-content: center; flex: 0 0 auto; min-height: 200px; }
+.nono-canvas { touch-action: none; }
+.nono-gallery { overflow-y: auto; justify-content: flex-start; padding: 14px; }
+.nono-gallery h3 { margin: 10px 0 6px; font-size: .95rem; color: var(--muted); }
+.nono-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 8px; width: 100%; }
+.nono-thumb { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .72rem; color: var(--muted); }
+.nono-thumb canvas { width: 46px; height: 46px; image-rendering: pixelated; background: var(--bg); border-radius: 4px; }
+.nono-thumb.done { border-color: var(--accent-2); color: var(--text); }
+.overlay.nono-gallery { position: fixed; inset: 0; z-index: 20; background: var(--bg); padding: calc(var(--safe-top) + 14px) 14px calc(var(--safe-bottom) + 20px); border-radius: 0; }
