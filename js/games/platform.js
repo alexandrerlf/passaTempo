@@ -279,11 +279,11 @@ PT.register({
       lg.lineTo(256, vh); lg.closePath(); lg.fill();
       return c;
     }
-    const far = layer(62, '#3b3460', 10, 3), mid = layer(44, '#2a2547', 14, 9);
+    const far = layer(62, '#8B6FD8', 10, 3), mid = layer(44, '#5D5178', 14, 9);
     function sky() {
       const gr = g.createLinearGradient(0, 0, 0, vh);
       const hue = (level * 37) % 360;
-      gr.addColorStop(0, `hsl(${(hue + 250) % 360},45%,18%)`); gr.addColorStop(0.7, `hsl(${(hue + 300) % 360},45%,32%)`); gr.addColorStop(1, `hsl(${(hue + 330) % 360},55%,45%)`);
+      gr.addColorStop(0, `hsl(${(hue + 35) % 360},85%,78%)`); gr.addColorStop(0.7, `hsl(${(hue + 18) % 360},90%,68%)`); gr.addColorStop(1, `hsl(${(hue + 345) % 360},80%,66%)`);
       return gr;
     }
     let skyGrad = null, skyLevel = -1;

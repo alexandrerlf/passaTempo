@@ -24,7 +24,7 @@ PT.register({
       { name: 'Médio', n: 12, words: 10, dirs: [[1, 0], [0, 1], [1, 1], [1, -1]] },
       { name: 'Difícil', n: 14, words: 14, dirs: [[1, 0], [0, 1], [1, 1], [1, -1], [-1, 0], [0, -1], [-1, -1], [-1, 1]] },
     ];
-    const HL = ['#ffb547', '#5ee0c1', '#ff6b7a', '#7be07b', '#4ac7ff', '#c58bff', '#ffd54a', '#ff8fab', '#9be15d', '#4fd1ff', '#f7a072', '#b8a1ff', '#6ee7b7', '#fca5a5'];
+    const HL = ['#FFB627', '#22B98A', '#FF6B4A', '#3E9BE9', '#8B6FD8', '#F272B5', '#FFC24B', '#E8502F', '#5B7FE0', '#0E9E77'];
     const ABC = 'AAAABCDEEEEFGHIIIJLMNOOOOPQRSSTUUVXZ';
 
     let S = ctx.store.get('ws-state');

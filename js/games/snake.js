@@ -109,7 +109,7 @@ PT.register({
         score += food.kind === 'gold' ? 5 : 1;
         { const r = canvas.getBoundingClientRect(), cs = r.width / N;
           ctx.burst([r.left + (hx + .5) * cs, r.top + (hy + .5) * cs], food.kind === 'gold'
-            ? { n: 22, colors: ['#ffd54a', '#fff', '#ffb547'], speed: 200 } : { n: 10, colors: ['#ff6b7a', '#ffb3bb'], speed: 140 }); }
+            ? { n: 22, colors: ['#FFB627', '#FFF4E4', '#FF6B4A'], speed: 200 } : { n: 10, colors: ['#FF6B4A', '#F272B5'], speed: 140 }); }
         scoreEl.textContent = score;
         ctx.buzz(10); ctx.sfx(food.kind === 'gold' ? 'coin' : 'eat');
         speed = Math.max(65, 150 - snake.length * 2.2);
@@ -143,10 +143,10 @@ PT.register({
     function draw(dead) {
       if (!px || !snake) return;
       g.clearRect(0, 0, canvas.width, canvas.height);
-      g.fillStyle = 'rgba(255,255,255,0.025)';
+      g.fillStyle = 'rgba(46,36,64,0.05)';
       for (let y = 0; y < N; y++) for (let x = (y % 2); x < N; x += 2) g.fillRect(x * px, y * px, px, px);
       // food
-      g.fillStyle = food.kind === 'gold' ? '#ffd54a' : '#ff6b7a';
+      g.fillStyle = food.kind === 'gold' ? '#FFB627' : '#FF6B4A';
       g.beginPath();
       g.arc(food[0] * px + px / 2, food[1] * px + px / 2, px * 0.36, 0, Math.PI * 2);
       g.fill();
