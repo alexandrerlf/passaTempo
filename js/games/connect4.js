@@ -85,6 +85,8 @@ PT.register({
       if (line) {
         over = true;
         line.forEach(([rr, cc]) => holes[rr * C + cc].classList.add('win'));
+        if (!vsPC() || turn === 1) setTimeout(() => ctx.confetti(), 350);
+        else ctx.shakeEl(holes[0].parentElement);
         let title;
         if (vsPC()) {
           const youWon = turn === 1;

@@ -232,6 +232,7 @@ PT.register({
       else if (vsPC()) {
         const won = G.over === G.human;
         title = won ? '🎉 Você venceu!' : '🤖 O computador venceu';
+        if (won) ctx.confetti();
         bump(won ? 'dama-wins' : 'dama-losses');
       } else title = (G.over === 'w' ? 'Brancas' : 'Vermelhas') + ' vencem!';
       save();

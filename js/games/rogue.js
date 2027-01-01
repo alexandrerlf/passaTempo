@@ -51,17 +51,52 @@ PT.register({
       plate: ['........', '.w....w.', '.wwwwww.', '.wgwwgw.', '.wwggww.', '.wwwwww.', '.wgwwgw.', '........'],
       arrow: ['........', '........', '........', 'g.....n.', '.wwwwwww', 'g.....n.', '........', '........'],
       bolt: ['........', '..pp....', '.pwwp...', '.pwwwp..', '..pwwp..', '...pp...', '........', '........'],
+      // environment extras (recolored per zone below)
+      wallTop: ['MMMMMMMM', 'MmMMMMmM', 'MMMMMMMM', 'MMMmMMMM', 'MMMMMMMM', 'MmMMMMMM', 'MMMMMmMM', 'MMMMMMMM'],
+      wallMoss: ['mmmMmGmm', 'mGmMGDGm', 'MMMMMGMM', 'mMmmmmMm', 'mMGmmmMm', 'MGDGMMMM', 'mmGMmmmm', 'kkkkkkkk'],
+      // floor decorations, drawn over the floor with transparency
+      crack: ['........', '...k....', '....k...', '....kk..', '.....k..', '......k.', '........', '........'],
+      pebbles: ['........', '......g.', '.d......', '........', '...dg...', '........', '.g....d.', '........'],
+      bones: ['........', '.w....w.', '..wwww..', '.w....w.', '........', '..ww....', '.w..w...', '........'],
+      skull: ['........', '........', '..www...', '.wkwkw..', '.wwwww..', '..w.w...', '........', '........'],
+      moss: ['........', '..G.....', '.GDG....', '..G..D..', '.....DG.', '....GDG.', '........', '........'],
+      puddle: ['........', '........', '..bbbb..', '.bBbbwb.', '.bbBbbb.', '..bbbb..', '........', '........'],
+      torch0: ['........', '...y....', '..yoy...', '..ooo...', '...n....', '...n....', '..NNN...', '........'],
+      torch1: ['........', '....y...', '..oyy...', '..ooo...', '...n....', '...n....', '..NNN...', '........'],
     };
-    const IMG = {};
-    for (const [k, rows] of Object.entries(SPR)) {
+    // Each depth band has its own stone colors (the "color grading" of the dungeon).
+    const ZONES = [
+      { name: 'Cripta', L: '#1f2a3d', l: '#2c3b54', m: '#4a5f82', M: '#33445f', tint: 'rgba(70,120,220,.07)' },
+      { name: 'Caverna', L: '#1d2b23', l: '#2b4032', m: '#4c6e50', M: '#34503b', tint: 'rgba(60,200,120,.06)' },
+      { name: 'Catacumbas', L: '#2b2130', l: '#3f3045', m: '#6a4e66', M: '#48354a', tint: 'rgba(170,90,200,.07)' },
+      { name: 'Covil', L: '#2b1317', l: '#421d24', m: '#7a2e36', M: '#521f29', tint: 'rgba(240,60,40,.09)' },
+    ];
+    const zoneOf = (depth) => ZONES[depth >= 10 ? 3 : depth >= 7 ? 2 : depth >= 4 ? 1 : 0];
+    const ENV = ['floor0', 'floor1', 'wall', 'wallTop', 'wallMoss', 'stairs'];
+    function paint(rows, pal) {
       const c = document.createElement('canvas');
       c.width = c.height = 8;
       const g = c.getContext('2d');
       rows.forEach((row, y) => [...row].forEach((ch, x) => {
-        if (ch !== '.') { g.fillStyle = PAL[ch]; g.fillRect(x, y, 1, 1); }
+        if (ch !== '.') { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); }
       }));
-      IMG[k] = c;
+      return c;
     }
+    const IMG = {}, WHITE = {}, COLORS = {};
+    for (const [k, rows] of Object.entries(SPR)) {
+      IMG[k] = paint(rows, PAL);
+      // white silhouette, flashed when a creature gets hit
+      const w = document.createElement('canvas');
+      w.width = w.height = 8;
+      const wg = w.getContext('2d');
+      wg.drawImage(IMG[k], 0, 0);
+      wg.globalCompositeOperation = 'source-in';
+      wg.fillStyle = '#fff'; wg.fillRect(0, 0, 8, 8);
+      WHITE[k] = w;
+      // the sprite's own colors, used for its death particles
+      COLORS[k] = [...new Set(rows.join('').replace(/[.k]/g, ''))].map((ch) => PAL[ch]);
+    }
+    const ZIMG = ZONES.map((z) => Object.fromEntries(ENV.map((k) => [k, paint(SPR[k], { ...PAL, L: z.L, l: z.l, m: z.m, M: z.M })])));
 
     // ======================= data =======================
     const MON = {
@@ -103,7 +138,7 @@ PT.register({
     // ======================= state =======================
     let G = null;      // the whole run, saved after every turn
     let vis = new Set(); // tiles visible this turn (not saved, recomputed)
-    let walking = null, fx = [], animating = false;
+    let walking = null, fx = [];
 
     function weighted(entries) {
       const total = entries.reduce((a, [, w]) => a + w, 0);
@@ -270,6 +305,7 @@ PT.register({
       const m = monAt(nx, ny);
       if (m) { attackMon(m); endTurn(); return true; }
       if (!walkable(nx, ny)) return false;
+      burst(G.p.x, G.p.y + 0.35, { n: 2, colors: ['rgba(164,159,192,.6)'], speed: 0.6, grav: -0.5, life: 0.35, spread: 0.4 });
       G.p.x = nx; G.p.y = ny;
       pickup();
       endTurn();
@@ -283,6 +319,7 @@ PT.register({
         const def = ITEM[it.id];
         if (it.id === 'gold') {
           G.p.gold += it.n; say(`+${it.n} de ouro`, 'gold');
+          burst(G.p.x, G.p.y, { n: 8, colors: [PAL.y, '#fff'], speed: 2, up: 2, grav: 3, life: 0.5 });
         } else if (def.slot) {
           const cur = G.p[def.slot];
           if (!cur || def.bonus > ITEM[cur].bonus) {
@@ -309,7 +346,10 @@ PT.register({
       const crit = Math.random() < 0.1;
       const dmg = Math.max(1, (atkOf() + rint(-1, 1) - d.def) * (crit ? 2 : 1));
       m.hp -= dmg;
+      hitAt.set(m, performance.now());
       popup(m.x, m.y, (crit ? '‼' : '') + dmg, crit ? PAL.y : PAL.w);
+      burst(m.x, m.y, { n: crit ? 12 : 6, colors: ['#fff', PAL.y, PAL.o], speed: crit ? 5 : 3.5, grav: 4, life: 0.35 });
+      if (crit) shakeScreen(1.5);
       ctx.buzz(12);
       if (m.hp <= 0) killMon(m);
       else say(`Você acerta ${d.name} (${dmg}).`);
@@ -319,6 +359,8 @@ PT.register({
       const d = MON[m.k];
       G.mons.splice(G.mons.indexOf(m), 1);
       G.kills++;
+      burst(m.x, m.y, { n: d.boss ? 60 : 18, colors: COLORS[d.spr], speed: d.boss ? 6 : 4, up: 2, grav: 9, life: d.boss ? 1.2 : 0.7, size: 1.2 });
+      if (d.boss) shakeScreen(4);
       say(`${d.name} derrotado! +${d.xp} XP`, 'good');
       gainXp(d.xp);
       if (d.boss) { win(); return; }
@@ -336,6 +378,7 @@ PT.register({
         G.p.hp = Math.min(G.p.maxHp, G.p.hp + 6);
         say(`⭐ Nível ${G.p.lvl}! Mais vida e força.`, 'lvl');
         popup(G.p.x, G.p.y, 'NÍVEL ' + G.p.lvl, PAL.y);
+        burst(G.p.x, G.p.y, { n: 30, colors: [PAL.y, '#fff', PAL.o], speed: 2.5, up: 3, grav: -1.5, life: 1.1, spread: 0.9 });
         ctx.buzz(60);
       }
     }
@@ -343,6 +386,9 @@ PT.register({
     function hurtPlayer(dmg, src) {
       G.p.hp -= dmg;
       popup(G.p.x, G.p.y, '-' + dmg, PAL.r);
+      hitAt.set(G.p, performance.now());
+      burst(G.p.x, G.p.y, { n: 6, colors: [PAL.r, PAL.R], speed: 3, grav: 8, life: 0.45 });
+      shakeScreen(Math.min(4, 1 + dmg / 4));
       fx.push({ flash: true, t0: performance.now() }); animate();
       ctx.buzz(35);
       if (G.p.hp <= 0) {
@@ -417,7 +463,10 @@ PT.register({
       G.depth++;
       G.p.hp = Math.min(G.p.maxHp, G.p.hp + Math.ceil(G.p.maxHp * 0.1));
       buildFloor();
-      say(G.depth === MAXD ? '⚠️ Último andar. O Rei Carmesim espera por você.' : `Você desce ao andar ${G.depth}.`, 'info');
+      const newZone = zoneOf(G.depth) !== zoneOf(G.depth - 1);
+      say(G.depth === MAXD ? '⚠️ Último andar: o Covil. O Rei Carmesim espera por você.'
+        : `Você desce ao andar ${G.depth}${newZone ? ' e entra na ' + zoneOf(G.depth).name : ''}.`, 'info');
+      parts = []; fx = [];
       ctx.record('rogue-depth', G.depth);
       ctx.buzz(30);
       save(); render();
@@ -429,16 +478,19 @@ PT.register({
       switch (id) {
         case 'heal': {
           const h = Math.min(p.maxHp - p.hp, 8 + Math.ceil(p.maxHp * 0.2));
-          p.hp += h; say(`Você se cura em ${h}.`, 'good'); popup(p.x, p.y, '+' + h, PAL.G); break;
+          p.hp += h; say(`Você se cura em ${h}.`, 'good'); popup(p.x, p.y, '+' + h, PAL.G);
+          burst(p.x, p.y, { n: 16, colors: [PAL.G, '#b6ffc1', '#fff'], speed: 1.2, up: 2.5, grav: -1, life: 0.9, spread: 0.8 }); break;
         }
-        case 'str': p.atk += 1; say('Força aumentada! ATQ +1', 'good'); break;
-        case 'life': p.maxHp += 6; p.hp = p.maxHp; say('Vida máxima +6 e cura total!', 'good'); break;
+        case 'str': p.atk += 1; say('Força aumentada! ATQ +1', 'good'); burst(p.x, p.y, { n: 14, colors: [PAL.b, '#bfe0ff'], speed: 2, up: 2, grav: -1, life: 0.8 }); break;
+        case 'life': p.maxHp += 6; p.hp = p.maxHp; say('Vida máxima +6 e cura total!', 'good'); burst(p.x, p.y, { n: 22, colors: [PAL.p, '#f0c8ff', '#fff'], speed: 2, up: 2.5, grav: -1.2, life: 1, spread: 0.8 }); break;
         case 'map': G.map.forEach((t, k) => { if (t > 0) G.seen[k] = 1; }); say('O mapa do andar se revela.', 'info'); break;
         case 'tele': {
           const spots = [];
           G.map.forEach((t, k) => { if (t === 1 && !monAt(k % W, (k / W) | 0)) spots.push(k); });
           const k = pick(spots);
+          burst(p.x, p.y, { n: 16, colors: [PAL.c, '#fff'], speed: 2.5, grav: 0, life: 0.6 });
           p.x = k % W; p.y = (k / W) | 0;
+          burst(p.x, p.y, { n: 16, colors: [PAL.c, '#fff'], speed: 2.5, grav: 0, life: 0.6 });
           say('Puf! Você foi teleportado.', 'info'); break;
         }
         case 'bomb': {
@@ -446,6 +498,9 @@ PT.register({
           if (!hit.length) { ctx.toast('Nenhum inimigo por perto'); return; }
           say(`💥 A bomba atinge ${hit.length} inimigo(s)!`, 'good');
           fx.push({ boom: true, x: p.x, y: p.y, t0: performance.now() });
+          burst(p.x, p.y, { n: 50, colors: [PAL.o, PAL.y, '#fff', PAL.r], speed: 7, grav: 2, life: 0.6, spread: 0.5, size: 1.4 });
+          burst(p.x, p.y, { n: 20, colors: ['#5d5875', '#3b3460', '#a49fc0'], speed: 2, up: 1, grav: -0.8, life: 1.2, spread: 1.5, size: 2 });
+          shakeScreen(5);
           for (const m of hit) {
             const dmg = 10 + G.depth * 2;
             m.hp -= dmg; m.awake = true;
@@ -479,6 +534,7 @@ PT.register({
       const score = G.p.gold + G.depth * 100 + G.kills * 10 + G.p.lvl * 25 + 1000;
       ctx.record('rogue-score', score);
       ctx.store.set('rogue-wins', ctx.store.get('rogue-wins', 0) + 1);
+      ctx.confetti(220);
       ctx.store.del('rogue-run');
       render();
       setTimeout(() => ctx.overlay(stage, '👑 Vitória!', `Você derrotou o Rei Carmesim em ${G.turn} turnos. Pontos: ${score}`, [['Nova aventura', start, true]]), 600);
@@ -534,54 +590,193 @@ PT.register({
       return [cx, cy];
     }
 
+    // ---------- particles, shake, hit flashes ----------
+    let parts = [];
+    const shake = { t0: 0, mag: 0 };
+    const hitAt = new WeakMap();
+    const hash = (x, y, z) => { let h = (x * 374761393 + y * 668265263 + z * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) % 1000; };
+
+    /** Pixel particles, in tile units. opts: n, colors, speed, up (initial upward push), grav, life, size, spread */
+    function burst(x, y, o) {
+      const n = o.n || 10;
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2, sp = (o.speed || 3) * (0.4 + Math.random() * 0.8);
+        parts.push({
+          x: x + 0.5 + (Math.random() - 0.5) * (o.spread ?? 0.3), y: y + 0.5 + (Math.random() - 0.5) * (o.spread ?? 0.3),
+          vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (o.up || 0),
+          g: o.grav ?? 6, life: (o.life || 0.6) * (0.6 + Math.random() * 0.6), age: 0,
+          c: pick(o.colors), s: o.size || 1,
+        });
+      }
+      animate();
+    }
+    function shakeScreen(mag) { shake.t0 = performance.now(); shake.mag = mag; animate(); }
+
+    function updateParticles(dt) {
+      for (const q of parts) { q.age += dt; q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.96; }
+      parts = parts.filter((q) => q.age < q.life);
+    }
+
+    // ---------- the frame ----------
+    const lightCv = document.createElement('canvas');
+    lightCv.width = VIEW_C + 2; lightCv.height = VIEW_R + 2;
+    const lg = lightCv.getContext('2d');
+    const lightData = lg.createImageData(VIEW_C + 2, VIEW_R + 2);
+
+    function wallKind(x, y) {
+      // front face when floor is right below, flat top otherwise; some faces carry moss or a torch
+      if (!walkable(x, y + 1)) return 'wallTop';
+      const h = hash(x, y, G.depth);
+      if (h < 45) return 'torch';
+      if (h < 160 && G.depth >= 3) return 'wallMoss';
+      return 'wall';
+    }
+    function decorOf(x, y) {
+      const h = hash(x, y, G.depth + 17), z = G.depth;
+      if (h < 50) return 'crack';
+      if (h < 95) return 'pebbles';
+      if (h < 115 && z >= 3) return 'bones';
+      if (h < 125 && z >= 5) return 'skull';
+      if (h < (z >= 4 && z <= 6 ? 190 : 140)) return 'moss';
+      if (h < 160 && z >= 2) return 'puddle';
+      return null;
+    }
+
     function draw(now = performance.now()) {
+      if (!G) return;
+      const T = tile, P = T / 8; // P = one art pixel
+      const [cx, cy] = camera();
+      const zone = zoneOf(G.depth), ZI = ZIMG[ZONES.indexOf(zone)];
+      const inView = (x, y) => x >= cx && y >= cy && x < cx + VIEW_C && y < cy + VIEW_R;
+      const flick = Math.sin(now / 137) * 0.05 + Math.sin(now / 53) * 0.03;
+      const frame = Math.floor(now / 160) % 2;
+
+      g.setTransform(1, 0, 0, 1, 0, 0);
       g.imageSmoothingEnabled = false;
       g.fillStyle = '#000'; g.fillRect(0, 0, canvas.width, canvas.height);
-      const [cx, cy] = camera();
-      const T = tile;
-      for (let vy = 0; vy < VIEW_R; vy++) for (let vx = 0; vx < VIEW_C; vx++) {
-        const x = cx + vx, y = cy + vy, k = idx(x, y);
+      // screen shake
+      const sa = now - shake.t0;
+      if (sa < 250) {
+        const m = shake.mag * P * (1 - sa / 250);
+        g.setTransform(1, 0, 0, 1, Math.round((Math.random() - 0.5) * 2 * m), Math.round((Math.random() - 0.5) * 2 * m));
+      }
+
+      // 1) terrain, decorations, ambient occlusion
+      const torches = [];
+      for (let vy = -1; vy <= VIEW_R; vy++) for (let vx = -1; vx <= VIEW_C; vx++) {
+        const x = cx + vx, y = cy + vy;
+        if (x < 0 || y < 0 || x >= W || y >= H) continue;
+        const k = idx(x, y);
         if (!G.seen[k]) continue;
-        const t = G.map[k];
-        let spr;
+        const t = G.map[k], sx = vx * T, sy = vy * T;
         if (t === 0) {
-          // only draw walls that border floor, the rest stays black rock
           const edge = DIR4.concat([[1, 1], [-1, 1], [1, -1], [-1, -1]]).some(([dx, dy]) => walkable(x + dx, y + dy));
           if (!edge) continue;
-          spr = IMG.wall;
-        } else spr = t === 2 ? IMG.stairs : ((x * 7 + y * 13) % 5 === 0 ? IMG.floor1 : IMG.floor0);
-        g.drawImage(spr, vx * T, vy * T, T, T);
-        if (!vis.has(k)) { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(vx * T, vy * T, T, T); }
+          const wk = wallKind(x, y);
+          g.drawImage(ZI[wk === 'torch' ? 'wall' : wk], sx, sy, T, T);
+          if (wk === 'torch') { g.drawImage(IMG['torch' + frame], sx, sy, T, T); torches.push([x, y]); }
+          continue;
+        }
+        g.drawImage(t === 2 ? ZI.stairs : ((x * 7 + y * 13) % 5 === 0 ? ZI.floor1 : ZI.floor0), sx, sy, T, T);
+        if (t === 1) {
+          const d = decorOf(x, y);
+          if (d) {
+            g.globalAlpha = d === 'puddle' ? 0.55 : d === 'crack' ? 0.6 : 0.8;
+            g.drawImage(IMG[d], sx, sy, T, T);
+            g.globalAlpha = 1;
+          }
+        }
+        // soft contact shadow where floor meets a wall (north and west sides)
+        if (!walkable(x, y - 1)) { g.fillStyle = 'rgba(0,0,0,.38)'; g.fillRect(sx, sy, T, P * 2); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(sx, sy + P * 2, T, P); }
+        if (!walkable(x - 1, y)) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(sx, sy, P, T); }
       }
-      const inView = (x, y) => x >= cx && y >= cy && x < cx + VIEW_C && y < cy + VIEW_R;
+      g.fillStyle = zone.tint; g.fillRect(0, 0, canvas.width, canvas.height);
+
+      // 2) items, then creatures with ground shadows
+      const shadow = (x, y) => {
+        g.fillStyle = 'rgba(0,0,0,.45)';
+        g.fillRect((x - cx) * T + P * 2, (y - cy) * T + P * 7, P * 4, P);
+        g.fillRect((x - cx) * T + P * 1.5, (y - cy) * T + P * 7.25, P * 5, P * 0.5);
+      };
       for (const it of G.items) {
         if (!vis.has(idx(it.x, it.y)) || !inView(it.x, it.y)) continue;
-        g.drawImage(IMG[ITEM[it.id].spr], (it.x - cx) * T, (it.y - cy) * T, T, T);
+        const bobI = Math.sin(now / 300 + it.x + it.y) > 0.6 ? P : 0;
+        g.drawImage(IMG[ITEM[it.id].spr], (it.x - cx) * T, (it.y - cy) * T - bobI, T, T);
       }
       const bob = Math.floor(now / 400) % 2;
       for (const m of G.mons) {
         if (!vis.has(idx(m.x, m.y)) || !inView(m.x, m.y)) continue;
         const sx = (m.x - cx) * T, sy = (m.y - cy) * T;
-        g.drawImage(IMG[MON[m.k].spr], sx, sy - (m.awake && bob ? T / 8 : 0), T, T);
-        if (m.hp < m.maxHp) {
-          g.fillStyle = '#000'; g.fillRect(sx + T * 0.1, sy + T * 0.9, T * 0.8, T / 10);
-          g.fillStyle = MON[m.k].boss ? PAL.p : PAL.r; g.fillRect(sx + T * 0.1, sy + T * 0.9, T * 0.8 * Math.max(0, m.hp / m.maxHp), T / 10);
-        }
+        shadow(m.x, m.y);
+        const spr = MON[m.k].spr;
+        const lift = (m.awake && bob ? P : 0) + (m.k === 'bat' || m.k === 'ghost' ? P * (1 + Math.sin(now / 200 + m.x)) : 0);
+        const flashing = now - (hitAt.get(m) || 0) < 110;
+        g.drawImage(flashing ? WHITE[spr] : IMG[spr], sx, sy - lift, T, T);
       }
-      if (G.over !== 'dead') g.drawImage(IMG.hero, (G.p.x - cx) * T, (G.p.y - cy) * T, T, T);
+      if (G.over !== 'dead') {
+        shadow(G.p.x, G.p.y);
+        const flashing = now - (hitAt.get(G.p) || 0) < 110;
+        g.drawImage(flashing ? WHITE.hero : IMG.hero, (G.p.x - cx) * T, (G.p.y - cy) * T, T, T);
+      }
+
+      // 3) lighting: per-tile light map, scaled up smoothly (torch around the hero + wall torches)
+      const LW = VIEW_C + 2, px0 = G.p.x, py0 = G.p.y, R = FOV + 0.8;
+      for (let ly = 0; ly < VIEW_R + 2; ly++) for (let lx = 0; lx < LW; lx++) {
+        const x = cx + lx - 1, y = cy + ly - 1;
+        let dark = 1;
+        if (x >= 0 && y >= 0 && x < W && y < H && G.seen[idx(x, y)]) {
+          let torchL = 0;
+          for (const [tx, ty] of torches) {
+            const d = Math.hypot(tx - x, ty + 0.5 - y);
+            if (d < 3.5) torchL = Math.max(torchL, 0.55 * (1 - d / 3.5) + flick * 0.5);
+          }
+          if (vis.has(idx(x, y))) {
+            const d = Math.hypot(x - px0, y - py0) / R;
+            const l = Math.max(1 - 0.72 * Math.pow(d, 1.35) + flick, torchL + 0.3);
+            dark = Math.min(0.78, Math.max(0, 1 - l));
+          } else dark = Math.max(0.62, 0.86 - torchL * 0.6); // remembered, out of sight
+        }
+        lightData.data[(ly * LW + lx) * 4 + 3] = Math.round(dark * 255);
+      }
+      lg.putImageData(lightData, 0, 0);
+      g.imageSmoothingEnabled = true;
+      g.drawImage(lightCv, 0, 0, LW, VIEW_R + 2, -T, -T, (LW) * T, (VIEW_R + 2) * T);
+      g.imageSmoothingEnabled = false;
+      // warm glow of the hero's torch and the wall torches
+      g.globalCompositeOperation = 'lighter';
+      const glow = (x, y, r, a) => {
+        const gx = (x - cx + 0.5) * T, gy = (y - cy + 0.5) * T;
+        const gr = g.createRadialGradient(gx, gy, 0, gx, gy, r * T);
+        gr.addColorStop(0, `rgba(255,170,80,${a})`); gr.addColorStop(1, 'rgba(255,170,80,0)');
+        g.fillStyle = gr; g.fillRect(gx - r * T, gy - r * T, r * 2 * T, r * 2 * T);
+      };
+      if (G.over !== 'dead') glow(px0, py0, 4.2 + flick * 3, 0.13);
+      for (const [tx, ty] of torches) glow(tx, ty + 0.2, 2.2 + flick * 2, 0.16);
+      g.globalCompositeOperation = 'source-over';
+
+      // 4) particles (glowing, drawn over the darkness)
+      for (const q of parts) {
+        g.globalAlpha = Math.max(0, 1 - q.age / q.life);
+        g.fillStyle = q.c;
+        const s = P * q.s;
+        g.fillRect(Math.round((q.x - cx) * T - s / 2), Math.round((q.y - cy) * T - s / 2), Math.ceil(s), Math.ceil(s));
+      }
+      g.globalAlpha = 1;
+
       // walking target marker
       if (walking && walking.length) {
         const [tx, ty] = walking[walking.length - 1];
-        if (inView(tx, ty)) { g.strokeStyle = PAL.c; g.lineWidth = Math.max(2, T / 16); g.strokeRect((tx - cx) * T + 2, (ty - cy) * T + 2, T - 4, T - 4); }
+        if (inView(tx, ty)) { g.strokeStyle = PAL.c; g.lineWidth = Math.max(2, P); g.strokeRect((tx - cx) * T + P, (ty - cy) * T + P, T - 2 * P, T - 2 * P); }
       }
-      // effects
+
+      // 5) projectiles, bomb ring, damage numbers
       fx = fx.filter((f) => now - f.t0 < (f.shot ? 180 : f.boom ? 350 : f.flash ? 220 : 700));
       for (const f of fx) {
         const a = (now - f.t0);
-        if (f.flash) { g.fillStyle = `rgba(224,65,79,${0.35 * (1 - a / 220)})`; g.fillRect(0, 0, canvas.width, canvas.height); continue; }
+        if (f.flash) continue;
         if (f.boom) {
-          g.fillStyle = `rgba(255,159,58,${0.5 * (1 - a / 350)})`;
-          g.beginPath(); g.arc((f.x - cx + 0.5) * T, (f.y - cy + 0.5) * T, T * (1 + a / 100), 0, Math.PI * 2); g.fill();
+          g.strokeStyle = `rgba(255,213,74,${1 - a / 350})`; g.lineWidth = P * 2;
+          g.beginPath(); g.arc((f.x - cx + 0.5) * T, (f.y - cy + 0.5) * T, T * (0.5 + a / 110), 0, Math.PI * 2); g.stroke();
           continue;
         }
         if (f.shot) {
@@ -605,18 +800,38 @@ PT.register({
         g.strokeText(f.text, px, py); g.fillText(f.text, px, py);
         g.globalAlpha = 1;
       }
+
+      // 6) screen-space: vignette and damage flash
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      const vg = g.createRadialGradient(canvas.width / 2, canvas.height / 2, canvas.width * 0.35, canvas.width / 2, canvas.height / 2, canvas.height * 0.75);
+      vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)');
+      g.fillStyle = vg; g.fillRect(0, 0, canvas.width, canvas.height);
+      for (const f of fx) if (f.flash) {
+        g.fillStyle = `rgba(224,65,79,${0.3 * (1 - (now - f.t0) / 220)})`;
+        g.fillRect(0, 0, canvas.width, canvas.height);
+      }
     }
 
-    let idleTimer = null;
-    function animate() {
-      if (animating) return;
-      animating = true;
-      const loop = (now) => {
-        draw(now);
-        if (fx.length) requestAnimationFrame(loop); else animating = false;
-      };
-      requestAnimationFrame(loop);
+    // One loop: fast (every frame) while something moves, slow (~9 fps) for the torch flicker, paused when hidden.
+    let rafId = 0, slowTimer = 0, lastT = 0, mounted = true;
+    function schedule(fast) {
+      if (!mounted || document.hidden || rafId) return;
+      if (slowTimer) { if (!fast) return; clearTimeout(slowTimer); slowTimer = 0; }
+      if (fast) rafId = requestAnimationFrame(tick);
+      else slowTimer = setTimeout(() => { slowTimer = 0; rafId = requestAnimationFrame(tick); }, 110);
     }
+    function tick(now) {
+      rafId = 0;
+      const dt = Math.min(0.05, (now - (lastT || now)) / 1000);
+      lastT = now;
+      updateParticles(dt);
+      draw(now);
+      schedule(fx.length > 0 || parts.length > 0 || now - shake.t0 < 260);
+    }
+    function animate() { schedule(true); }
+    const onVisible = () => { if (!document.hidden) { lastT = 0; schedule(false); } };
+    document.addEventListener('visibilitychange', onVisible);
+    ctx.onCleanup(() => { mounted = false; cancelAnimationFrame(rafId); clearTimeout(slowTimer); document.removeEventListener('visibilitychange', onVisible); });
 
     function render() {
       if (!G) return;
@@ -631,6 +846,7 @@ PT.register({
       descBtn.disabled = G.map[idx(p.x, p.y)] !== 2 || !!G.over;
       descBtn.classList.toggle('primary', !descBtn.disabled);
       draw();
+      schedule(false);
     }
 
     // ---------- bag ----------

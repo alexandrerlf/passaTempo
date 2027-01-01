@@ -602,3 +602,11 @@ main {
 .rg-item span { flex: 1; display: flex; flex-direction: column; }
 .rg-item small { color: var(--muted); font-size: .72rem; }
 .rg-icon { width: 32px; height: 32px; image-rendering: pixelated; flex: none; }
+
+/* ---------- shared effects ---------- */
+.fx-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 30; }
+.shake { animation: shake .4s; }
+@keyframes shake {
+  10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-7px); } 40%, 60% { transform: translateX(7px); }
+}

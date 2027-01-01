@@ -110,6 +110,8 @@ PT.register({
       ctx.store.set('hang-cur', streak);
       streakEl.textContent = streak;
       render(true);
+      if (win) ctx.confetti(streak > 1 && streak % 5 === 0 ? 220 : 90);
+      else ctx.shakeEl(stage);
       setTimeout(() => ctx.overlay(stage, win ? '🎉 Acertou!' : '😵 Enforcado', win ? `Sequência: ${streak}` : `A palavra era ${word}`, [['Próxima', next, true]]), win ? 500 : 900);
     }
 

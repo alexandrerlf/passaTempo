@@ -106,6 +106,9 @@ PT.register({
       snake.unshift([hx, hy]);
       if (eating) {
         score += food.kind === 'gold' ? 5 : 1;
+        { const r = canvas.getBoundingClientRect(), cs = r.width / N;
+          ctx.burst([r.left + (hx + .5) * cs, r.top + (hy + .5) * cs], food.kind === 'gold'
+            ? { n: 22, colors: ['#ffd54a', '#fff', '#ffb547'], speed: 200 } : { n: 10, colors: ['#ff6b7a', '#ffb3bb'], speed: 140 }); }
         scoreEl.textContent = score;
         ctx.buzz(10);
         speed = Math.max(65, 150 - snake.length * 2.2);
@@ -119,12 +122,14 @@ PT.register({
     function die() {
       alive = false; stop(); draw(true);
       ctx.buzz(120);
+      ctx.shakeEl(canvas);
       const rec = ctx.record('snake-' + mode, score);
+      if (rec && score > 0) ctx.confetti();
       bestEl.textContent = ctx.best('snake-' + mode);
       ctx.overlay(stage, rec && score > 0 ? '🏆 Novo recorde!' : 'Fim de jogo', score + ' pontos', [['Jogar de novo', reset, true]]);
     }
     function win() {
-      alive = false; stop(); ctx.record('snake-' + mode, score);
+      alive = false; stop(); ctx.record('snake-' + mode, score); ctx.confetti();
       ctx.overlay(stage, '🎉 Você zerou!', score + ' pontos', [['Jogar de novo', reset, true]]);
     }
 

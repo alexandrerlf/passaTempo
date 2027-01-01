@@ -313,6 +313,7 @@ PT.register({
         if (vsPC()) {
           const won = r === G.human;
           text = won ? 'Você venceu! 🎉' : 'O computador venceu.';
+          if (won) ctx.confetti();
           bump(won ? 'chess-wins' : 'chess-losses');
         } else text = (r === 'w' ? 'Brancas' : 'Pretas') + ' vencem.';
       } else {

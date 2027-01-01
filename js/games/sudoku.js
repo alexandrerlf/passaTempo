@@ -178,6 +178,7 @@ PT.register({
         S.done = true; save();
         ctx.store.set('sudoku-solved', ctx.store.get('sudoku-solved', 0) + 1);
         const rec = ctx.record('sudoku-' + S.level, S.time, true);
+        ctx.confetti();
         ctx.overlay(stage, rec ? '🏆 Novo recorde!' : '🎉 Resolvido!',
           `${LEVELS[S.level][0]} em ${ctx.fmtTime(S.time)} · ${S.mistakes} erro(s)`,
           [['Novo jogo', () => newGame(S.level), true]]);

@@ -64,6 +64,7 @@ PT.register({
         d.setAttribute('style', pos(t.x, t.y) + ';' + style(t.v));
         d.textContent = t.v;
         if (t.merged || t.fresh) { d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop'); }
+        if (t.merged && t.v >= 64) setTimeout(() => ctx.burst(d, { n: Math.min(30, 4 + Math.log2(t.v) * 2), speed: 90 + Math.log2(t.v) * 12 }), 90);
         t.merged = t.fresh = false;
       }
       board.querySelectorAll('.tile').forEach((d) => { if (!seen.has(d.dataset.id)) d.remove(); });
@@ -114,6 +115,7 @@ PT.register({
       render(); save();
       if (!won && tiles.some((t) => t.v >= 2048)) {
         won = true; save();
+        ctx.confetti(220);
         ctx.overlay(stage, '🎉 2048!', 'Você chegou lá. Quer continuar?', [['Continuar', () => {}, true], ['Novo jogo', reset]]);
       } else if (!canMove()) {
         over = true;

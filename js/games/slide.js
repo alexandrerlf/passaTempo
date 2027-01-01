@@ -90,6 +90,7 @@ PT.register({
       done = true; clearInterval(tick);
       const secs = Math.floor((Date.now() - t0) / 1000);
       const rec = ctx.record('slide-' + n, moves, true);
+      ctx.confetti();
       bestEl.textContent = ctx.best('slide-' + n);
       setTimeout(() => ctx.overlay(stage, rec ? '🏆 Novo recorde!' : '🎉 Resolvido!', `${moves} jogadas em ${ctx.fmtTime(secs)}`, [['De novo', reset, true]]), 250);
     }

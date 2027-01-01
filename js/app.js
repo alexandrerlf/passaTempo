@@ -137,6 +137,74 @@
     return { draw };
   }
 
+  // ---------- screen effects shared by all games: particle bursts, confetti, shake ----------
+  let fxCv = null, fxG = null, fxParts = [], fxRaf = 0, fxLast = 0;
+  const FX_COLORS = ['#ffb547', '#5ee0c1', '#ff6b7a', '#7be07b', '#4ac7ff', '#c58bff', '#ffd54a', '#ffffff'];
+  function fxEnsure() {
+    if (fxCv) return;
+    fxCv = el('canvas', { class: 'fx-layer', 'aria-hidden': 'true' });
+    document.body.append(fxCv);
+    fxG = fxCv.getContext('2d');
+  }
+  function fxLoop(now) {
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+    if (fxCv.width !== w || fxCv.height !== h) { fxCv.width = w; fxCv.height = h; }
+    const dt = Math.min(0.05, (now - (fxLast || now)) / 1000);
+    fxLast = now;
+    fxG.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fxG.clearRect(0, 0, innerWidth, innerHeight);
+    for (const q of fxParts) {
+      q.age += dt;
+      q.vy += q.g * dt; q.vx *= q.drag; q.vy *= q.drag;
+      q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.vr * dt;
+      fxG.globalAlpha = Math.max(0, Math.min(1, (q.life - q.age) / 0.35));
+      fxG.fillStyle = q.c;
+      if (q.confetti) {
+        fxG.save(); fxG.translate(q.x, q.y); fxG.rotate(q.rot);
+        fxG.fillRect(-q.s / 2, -q.s / 4 * Math.abs(Math.cos(q.rot * 2)) - 1, q.s, q.s / 2 * Math.abs(Math.cos(q.rot * 2)) + 2);
+        fxG.restore();
+      } else fxG.fillRect(Math.round(q.x - q.s / 2), Math.round(q.y - q.s / 2), q.s, q.s);
+    }
+    fxG.globalAlpha = 1;
+    fxParts = fxParts.filter((q) => q.age < q.life && q.y < innerHeight + 40);
+    if (fxParts.length) fxRaf = requestAnimationFrame(fxLoop);
+    else { fxRaf = 0; fxLast = 0; fxG.clearRect(0, 0, fxCv.width, fxCv.height); }
+  }
+  function fxStart() { fxEnsure(); if (!fxRaf) fxRaf = requestAnimationFrame(fxLoop); }
+
+  /** Pixel burst at a screen point (CSS px) or at the center of an element. */
+  function burst(at, o = {}) {
+    let x, y;
+    if (at instanceof Element) { const r = at.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; }
+    else [x, y] = at;
+    const n = o.n || 14, colors = o.colors || FX_COLORS;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, sp = (o.speed || 220) * (0.35 + Math.random() * 0.8);
+      fxParts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (o.up || 0), g: o.grav ?? 500, drag: 0.98,
+        life: (o.life || 0.7) * (0.6 + Math.random() * 0.6), age: 0, c: colors[Math.floor(Math.random() * colors.length)],
+        s: o.size || 4, rot: 0, vr: 0 });
+    }
+    fxStart();
+  }
+
+  /** Confetti falling from the top of the screen. */
+  function confetti(n = 140) {
+    for (let i = 0; i < n; i++) {
+      fxParts.push({ confetti: true, x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * 0.5,
+        vx: (Math.random() - 0.5) * 120, vy: 80 + Math.random() * 160, g: 60, drag: 0.995,
+        life: 3.2 + Math.random(), age: 0, c: FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)],
+        s: 7 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 12 });
+    }
+    buzz(40);
+    fxStart();
+  }
+
+  function shakeEl(node) {
+    node.classList.remove('shake'); void node.offsetWidth; node.classList.add('shake');
+    setTimeout(() => node.classList.remove('shake'), 450);
+  }
+
   function setStatus(text) { $('#status').textContent = text || ''; }
 
   function register(game) { games.push(game); }
@@ -183,7 +251,7 @@
     setStatus('');
     window.scrollTo(0, 0);
     const cleanups = [];
-    const ctx = { el, store, record, boardCanvas: (host, cols) => {
+    const ctx = { el, store, record, burst, confetti, shakeEl, boardCanvas: (host, cols) => {
         const bc = boardCanvas(host, cols);
         const onResize = () => bc.draw();
         window.addEventListener('resize', onResize);
@@ -201,6 +269,7 @@
 
   function route() {
     if (current) { current.cleanup(); current = null; }
+    fxParts = [];
     const id = location.hash.slice(1);
     const game = games.find((g) => g.id === id);
     if (game) openGame(game); else renderHome();

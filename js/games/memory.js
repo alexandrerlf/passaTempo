@@ -71,6 +71,7 @@ PT.register({
       if (first.e === c.e) {
         first.got = c.got = true;
         first.b.classList.add('got'); c.b.classList.add('got');
+        ctx.burst(first.b, { n: 10, speed: 160 }); ctx.burst(c.b, { n: 10, speed: 160 });
         first = null; found++;
         ctx.buzz(15);
         if (found === cards.length / 2) done();
@@ -85,6 +86,7 @@ PT.register({
       clearInterval(tick);
       const secs = Math.floor((Date.now() - t0) / 1000);
       const rec = ctx.record('memory-' + size, moves, true);
+      setTimeout(() => ctx.confetti(), 300);
       bestEl.textContent = ctx.best('memory-' + size);
       setTimeout(() => ctx.overlay(stage, rec ? '🏆 Novo recorde!' : '🎉 Muito bem!', `${moves} jogadas em ${ctx.fmtTime(secs)}`, [['Jogar de novo', reset, true]]), 400);
     }

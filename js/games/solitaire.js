@@ -181,6 +181,7 @@ PT.register({
         S.won = true; save();
         ctx.store.set('sol-wins', ctx.store.get('sol-wins', 0) + 1);
         const rec = ctx.record('sol-time-' + S.draw, S.time, true);
+        ctx.confetti(220);
         ctx.store.del('sol-state');
         setTimeout(() => ctx.overlay(stage, rec ? '🏆 Novo recorde!' : '🎉 Você venceu!', `${S.moves} jogadas em ${ctx.fmtTime(S.time)}`, [['Novo jogo', () => deal(S.draw), true]]), 300);
         return;

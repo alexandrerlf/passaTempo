@@ -135,6 +135,8 @@ PT.register({
       });
       cells[k].b.classList.add('boom');
       ctx.buzz(200);
+      ctx.shakeEl(grid);
+      ctx.burst(cells[k].b, { n: 40, colors: ['#ff9f3a', '#ffd54a', '#e0414f', '#fff', '#555'], speed: 320, life: 0.9, size: 5 });
       setTimeout(() => ctx.overlay(stage, '💥 Boom!', 'Tente de novo.', [['Novo jogo', reset, true], ['Ver campo', () => {}]]), 500);
     }
 
@@ -144,6 +146,7 @@ PT.register({
       cells.forEach((c) => { if (c.mine && !c.flag) { c.flag = true; paint(c); } });
       minesEl.textContent = 0;
       const rec = ctx.record('mines-' + level, elapsed, true);
+      ctx.confetti();
       ctx.overlay(stage, rec ? '🏆 Novo recorde!' : '🎉 Campo limpo!', 'Tempo: ' + ctx.fmtTime(elapsed), [['Novo jogo', reset, true]]);
     }
 
