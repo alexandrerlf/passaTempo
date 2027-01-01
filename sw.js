@@ -1,5 +1,5 @@
 /* Service worker: cache every file on install so the whole app works offline. */
-const VERSION = 'pt-v7';
+const VERSION = 'pt-v8';
 const FILES = [
   './',
   'index.html',
@@ -21,6 +21,7 @@ const FILES = [
   'js/games/checkers.js',
   'js/games/rogue.js',
   'js/games/blocks.js',
+  'js/games/wordsearch.js',
   'icons/icon.svg',
   'icons/icon-180.png',
   'icons/icon-192.png',

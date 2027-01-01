@@ -664,3 +664,11 @@ body { transition: background-color .3s; }
 .bk-btn { height: 52px; font-size: 1.35rem; padding: 0; touch-action: none; }
 .bk-btn.hard { background: var(--accent); color: #241a05; }
 .spacer { flex: 1; }
+
+/* ---------- caça-palavras ---------- */
+.ws-stage { display: flex; justify-content: center; flex: 0 0 auto; }
+.ws-canvas { border-radius: 12px; touch-action: none; box-shadow: 0 0 0 1px var(--line); }
+.ws-select { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 8px; font: inherit; }
+.ws-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 12px; }
+.ws-word { padding: 4px 10px; border-radius: 99px; background: var(--panel-2); font-weight: 700; font-size: .85rem; letter-spacing: .5px; border: 2px solid transparent; transition: .3s; }
+.ws-word.found { border-color: var(--c); color: var(--muted); text-decoration: line-through; text-decoration-color: var(--c); }
