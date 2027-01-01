@@ -1,0 +1,94 @@
+/* ============================================================
+   Passa Tempo — tokens de identidade visual v1
+   Conceito: "caderno de passatempos que cabe no bolso"
+   Mascote: Tico (ampulheta sorridente) · Paleta pôr do sol
+   Uso: <link rel="stylesheet" href="css/tokens.css"> ANTES do CSS do app.
+   Tema escuro: automático via prefers-color-scheme, ou manual
+   com [data-theme="dark"] / [data-theme="light"] no <html>.
+   ============================================================ */
+:root{
+  /* --- paleta base (8 cores aprovadas) --- */
+  --pt-papel:#FFF4E4;   /* fundo claro, respiro */
+  --pt-ameixa:#2E2440;  /* texto, contornos, fundo escuro */
+  --pt-coral:#FF6B4A;   /* ação principal, areia do Tico */
+  --pt-coral-deep:#E8502F;
+  --pt-sol:#FFB627;     /* recorde, destaque, alegria */
+  --pt-menta:#22B98A;   /* acerto, offline, natureza */
+  --pt-ceu:#3E9BE9;     /* calma, pensar, água */
+  --pt-uva:#8B6FD8;     /* noite, mistério, masmorra */
+  --pt-rosa:#F272B5;    /* bochecha, carinho, novidade */
+
+  /* --- superfícies / texto (tema claro) --- */
+  --pt-bg:#FFF4E4;
+  --pt-bg-2:#FFEAD2;
+  --pt-card:#FFFDF8;
+  --pt-ink:#2E2440;
+  --pt-ink-soft:#5D5178;
+  --pt-line:#F0DCC0;
+  --pt-sticker-line:rgba(46,36,64,.85); /* contorno "adesivo" dos tiles/botões */
+
+  /* --- fundos pastel dos tiles dos jogos --- */
+  --pt-tile-menta:#D9F5E9;
+  --pt-tile-uva:#E4DEF7;
+  --pt-tile-ceu:#DFF1FD;
+  --pt-tile-sol:#FFEFC4;
+  --pt-tile-coral:#FFE0D6;
+  --pt-tile-rosa:#FFE0F0;
+  --pt-tile-areia:#F3E3C8;
+
+  /* --- estados --- */
+  --pt-ok-bg:#D8F3E7;      --pt-ok-ink:#0E6E4E;
+  --pt-record-bg:#FFEFC4;  --pt-record-ink:#9A6400;
+  --pt-new-bg:#FFE0D6;     --pt-new-ink:#E8502F;
+  --pt-danger:#E8502F;
+
+  /* --- gradiente pôr do sol (ícone do app, destaque) --- */
+  --pt-grad-sunset:linear-gradient(155deg,#FFC24B,#FF6B4A 62%,#F272B5);
+  --pt-grad-continue:linear-gradient(120deg,#FF8A5C,#FF6B4A);
+
+  /* --- tipografia --- */
+  --pt-font-display:"Baloo 2",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --pt-font-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --pt-text-xs:12px; --pt-text-sm:13.5px; --pt-text-base:15.5px;
+  --pt-text-lg:17.5px; --pt-text-xl:21px; --pt-text-2xl:25px; --pt-text-3xl:34px;
+
+  /* --- forma: cantos bem redondos, sombra de adesivo --- */
+  --pt-r-sm:14px; --pt-r-md:20px; --pt-r-lg:24px; --pt-r-xl:28px; --pt-r-pill:999px;
+  --pt-border:2px solid var(--pt-line);
+  --pt-shadow:0 3px 0 rgba(46,36,64,.14),0 14px 28px -18px rgba(46,36,64,.35);
+  --pt-shadow-sm:0 2px 0 rgba(46,36,64,.14);
+  --pt-shadow-sticker:0 3.5px 0 var(--pt-sticker-line);
+  --pt-shadow-btn:0 4px 0 var(--pt-ameixa);
+
+  /* --- espaçamento / toque --- */
+  --pt-space:4px;
+  --pt-touch:48px; /* alvo mínimo de toque */
+
+  color-scheme:light;
+}
+
+/* --- tema escuro (valores da tela aprovada) --- */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --pt-bg:#211A38; --pt-bg-2:#251D40; --pt-card:#2D2350;
+    --pt-ink:#F6EFFF; --pt-ink-soft:#B9AED6; --pt-line:#40336A;
+    --pt-ok-bg:#173D31;     --pt-ok-ink:#4ADE9E;
+    --pt-record-bg:#4A3A12; --pt-record-ink:#FFC24B;
+    --pt-new-bg:#4A2A33;    --pt-new-ink:#FF9B85;
+    --pt-shadow:0 3px 0 rgba(0,0,0,.35),0 14px 28px -18px rgba(0,0,0,.6);
+    --pt-shadow-sm:0 2px 0 rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --pt-bg:#211A38; --pt-bg-2:#251D40; --pt-card:#2D2350;
+  --pt-ink:#F6EFFF; --pt-ink-soft:#B9AED6; --pt-line:#40336A;
+  --pt-ok-bg:#173D31;     --pt-ok-ink:#4ADE9E;
+  --pt-record-bg:#4A3A12; --pt-record-ink:#FFC24B;
+  --pt-new-bg:#4A2A33;    --pt-new-ink:#FF9B85;
+  --pt-shadow:0 3px 0 rgba(0,0,0,.35),0 14px 28px -18px rgba(0,0,0,.6);
+  --pt-shadow-sm:0 2px 0 rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+/* Nota: os fundos pastel dos tiles (--pt-tile-*) NÃO mudam no escuro:
+   são o "adesivo" colorido sobre o card escuro, como na tela aprovada. */

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img"><title>Deslizante</title><rect x="8" y="8" width="23" height="23" rx="7" fill="#3E9BE9" stroke="#2E2440" stroke-width="4"/>
+    <rect x="35" y="8" width="23" height="23" rx="7" fill="#22B98A" stroke="#2E2440" stroke-width="4"/>
+    <rect x="8" y="35" width="23" height="23" rx="7" fill="#FFB627" stroke="#2E2440" stroke-width="4"/>
+    <rect x="35" y="35" width="23" height="23" rx="7" fill="none" stroke="#B9AED6" stroke-width="3.5" stroke-dasharray="6 6"/>
+    <g font-family="'Baloo 2',sans-serif" font-weight="800" font-size="16" text-anchor="middle" fill="#FFFDF8">
+      <text x="19.5" y="25">1</text><text x="46.5" y="25">2</text><text x="19.5" y="52">3</text>
+    </g></svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img"><title>Masmorra</title><path d="M16 58 V22 h7 v-7 h8 v7 h4 v-7 h8 v7 h7 v36 Z" fill="#8B6FD8" stroke="#2E2440" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M32 8 V2" stroke="#2E2440" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M32 2 l11 3.5 L32 9 Z" fill="#FF6B4A"/>
+    <path d="M25 58 V44 a7 7 0 0 1 14 0 V58 Z" fill="#2E2440"/>
+    <circle cx="36" cy="51" r="1.8" fill="#FFB627"/>
+    <rect x="21" y="30" width="6" height="8" rx="3" fill="#FFD9A8"/>
+    <rect x="38" y="30" width="6" height="8" rx="3" fill="#FFD9A8"/></svg>

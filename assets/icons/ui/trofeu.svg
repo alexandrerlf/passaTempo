@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img"><title>trofeu</title><path d="M20 10 h24 v10 a12 12 0 0 1 -24 0 Z" fill="#FFB627" stroke="#2E2440" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M20 14 H12 a8 8 0 0 0 9 9 M44 14 h8 a8 8 0 0 1 -9 9" fill="none" stroke="#2E2440" stroke-width="4" stroke-linecap="round"/>
+    <path d="M32 32 v8 M22 52 h20 M27 40 h10 l2 12 H25 Z" fill="#FFB627" stroke="#2E2440" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M32 15 l2 4.2 4.6.6 -3.4 3.2.9 4.6 -4.1 -2.3 -4.1 2.3.9 -4.6 -3.4 -3.2 4.6 -.6 Z" fill="#FFFDF8"/></svg>

@@ -1,16 +1,16 @@
 :root {
-  color-scheme: dark; /* already dark: stops Android's auto dark mode from recoloring boards and pieces */
-  --bg: #14121f;
-  --panel: #1f1c30;
-  --panel-2: #2a2640;
-  --line: #3a3556;
-  --text: #f1eefb;
-  --muted: #a49fc0;
-  --accent: #ffb547;
-  --accent-2: #5ee0c1;
-  --danger: #ff6b7a;
-  --good: #7be07b;
-  --radius: 14px;
+  color-scheme: light;
+  --bg: #FFF4E4;
+  --panel: #FFFDF8;
+  --panel-2: #FFEAD2;
+  --line: #F0DCC0;
+  --text: #2E2440;
+  --muted: #5D5178;
+  --accent: #FF6B4A;
+  --accent-2: #22B98A;
+  --danger: #E8502F;
+  --good: #0E6E4E;
+  --radius: 24px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -22,7 +22,7 @@ html, body {
   height: 100%;
   background: var(--bg);
   color: var(--text);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   overscroll-behavior: none;
 }
 
@@ -612,11 +612,12 @@ main {
 }
 
 /* ---------- themes ---------- */
-[data-theme="oceano"] { --bg: #0c1a24; --panel: #122634; --panel-2: #1a3446; --line: #2a4b62; --text: #eaf6ff; --muted: #8fb2c8; --accent: #4fd1ff; --accent-2: #ffd166; }
-[data-theme="floresta"] { --bg: #111a14; --panel: #18251c; --panel-2: #213327; --line: #32503b; --text: #ecf7ee; --muted: #98b7a0; --accent: #9be15d; --accent-2: #ffcf70; }
-[data-theme="vinho"] { --bg: #1c1016; --panel: #2a1720; --panel-2: #3a202d; --line: #573244; --text: #fbecf2; --muted: #c49fb0; --accent: #ff8fab; --accent-2: #ffd58a; }
-[data-theme="claro"] { --bg: #f4f1ea; --panel: #ffffff; --panel-2: #e9e4da; --line: #d2cbbd; --text: #2b2633; --muted: #6f6878; --accent: #e07b00; --accent-2: #0f9d8a; --danger: #d63b4c; --good: #2f9d3f; }
-[data-theme="claro"] .btn.primary { color: #fff; }
+[data-theme="oceano"] { color-scheme: dark; --bg: #0c1a24; --panel: #122634; --panel-2: #1a3446; --line: #2a4b62; --text: #eaf6ff; --muted: #8fb2c8; --accent: #4fd1ff; --accent-2: #ffd166; }
+[data-theme="floresta"] { color-scheme: dark; --bg: #111a14; --panel: #18251c; --panel-2: #213327; --line: #32503b; --text: #ecf7ee; --muted: #98b7a0; --accent: #9be15d; --accent-2: #ffcf70; }
+[data-theme="vinho"] { color-scheme: dark; --bg: #1c1016; --panel: #2a1720; --panel-2: #3a202d; --line: #573244; --text: #fbecf2; --muted: #c49fb0; --accent: #ff8fab; --accent-2: #ffd58a; }
+[data-theme="noite"] { color-scheme: dark; --bg: #211A38; --panel: #2D2350; --panel-2: #40336A; --line: #40336A; --text: #F6EFFF; --muted: #B9AED6; --accent: #FF6B4A; --accent-2: #22B98A; --danger: #FF9B85; --good: #4ADE9E; }
+[data-theme="claro"] { color-scheme: light; }
+
 body { transition: background-color .3s; }
 
 .icon-btn.small { font-size: 1.1rem; padding: 0; }
@@ -721,3 +722,75 @@ body { transition: background-color .3s; }
 .td-info .i { font-size: 1.6rem; }
 .td-info div { flex: 1; display: flex; flex-direction: column; }
 .td-info small { color: var(--muted); font-size: .75rem; }
+
+/* ---------- identidade visual aprovada (Tico, pôr do sol, adesivo) ---------- */
+body {
+  background-image: radial-gradient(var(--line) 1.3px, transparent 1.4px);
+  background-size: 22px 22px;
+}
+h1, h2, h3, .card .name, .btn, .pill b, .stat-tile b {
+  font-family: "Baloo 2", "Nunito", system-ui, sans-serif;
+}
+.topbar h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: 0; }
+.topbar h1 .tempo { color: var(--accent); }
+.brand-tico { width: 42px; height: 42px; flex: none; }
+.brand-tico[hidden] { display: none; }
+.icon-btn {
+  width: 44px; height: 44px; border-radius: 14px;
+  border: 2px solid var(--line); background: var(--panel);
+  display: grid; place-items: center; padding: 0;
+  box-shadow: 0 2px 0 rgba(46,36,64,.14);
+}
+.icon-btn:active { transform: translateY(1px); box-shadow: none; }
+.home-title { margin: 6px 0 2px; font-size: 1.7rem; font-weight: 800; }
+.home-intro { margin-bottom: 12px; }
+.cats { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 12px; scrollbar-width: none; }
+.cats::-webkit-scrollbar { display: none; }
+.cat {
+  flex: none; min-height: 40px; padding: 8px 16px; border-radius: 999px;
+  border: 2px solid var(--line); background: var(--panel);
+  font-weight: 800; color: var(--muted);
+}
+.cat.sel { background: var(--accent); border-color: rgba(46,36,64,.85); color: #fff;
+  box-shadow: 0 3px 0 rgba(46,36,64,.85); }
+.card {
+  border: 2px solid var(--line); border-radius: 24px; padding: 16px;
+  gap: 6px; min-height: 150px;
+  box-shadow: 0 3px 0 rgba(46,36,64,.14), 0 14px 28px -18px rgba(46,36,64,.35);
+}
+.card:active { transform: translateY(2px) scale(.99); box-shadow: 0 1px 0 rgba(46,36,64,.14); }
+.card .tile, .tile {
+  width: 62px; height: 62px; border-radius: 18px; flex: none;
+  border: 2px solid rgba(46,36,64,.85);
+  box-shadow: 0 3.5px 0 rgba(46,36,64,.85);
+  display: grid; place-items: center; margin-bottom: 4px;
+}
+.tile.sm { width: 44px; height: 44px; border-radius: 13px; margin: 0; }
+.card .name { font-size: 1.12rem; }
+.card .best {
+  display: inline-flex; align-items: center; gap: 5px; align-self: flex-start;
+  background: #FFEFC4; color: #9A6400; font-weight: 800;
+  padding: 3px 10px; border-radius: 999px;
+}
+[data-theme="noite"] .card .best, [data-theme="oceano"] .card .best,
+[data-theme="floresta"] .card .best, [data-theme="vinho"] .card .best {
+  background: #4A3A12; color: #FFC24B;
+}
+.offline-note { font-weight: 700; }
+.offline-note.ok { color: var(--good); }
+.btn { border-radius: 14px; border: 2px solid var(--line); background: var(--panel); min-height: 44px; }
+.btn.primary { background: var(--accent); border-color: rgba(46,36,64,.85); color: #fff;
+  box-shadow: 0 4px 0 rgba(46,36,64,.85); }
+.btn.primary:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(46,36,64,.85); }
+.btn.on { background: var(--accent-2); border-color: rgba(46,36,64,.85); color: #fff; }
+.pill { border: 2px solid var(--line); background: var(--panel); font-weight: 700; }
+.seg { border: 2px solid var(--line); border-radius: 14px; background: var(--panel); }
+.seg button.sel { background: var(--panel-2); }
+.overlay { background: color-mix(in srgb, var(--bg) 86%, transparent); border-radius: 24px; }
+.overlay h2 { font-size: 1.9rem; font-weight: 800; }
+.toast { background: var(--text); color: var(--bg); border-radius: 999px; }
+.set-card, .stat-tile, .stat-list { border: 2px solid var(--line); border-radius: 24px; background: var(--panel); }
+.stat-row .e { display: grid; place-items: center; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

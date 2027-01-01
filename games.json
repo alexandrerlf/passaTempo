@@ -1,0 +1,215 @@
+{
+  "name": "Passa Tempo",
+  "version": "1.0.0",
+  "palette": {
+    "papel": "#FFF4E4",
+    "ameixa": "#2E2440",
+    "coral": "#FF6B4A",
+    "sol": "#FFB627",
+    "menta": "#22B98A",
+    "ceu": "#3E9BE9",
+    "uva": "#8B6FD8",
+    "rosa": "#F272B5"
+  },
+  "games": [
+    {
+      "slug": "cobrinha",
+      "name": "Cobrinha",
+      "desc": "Coma as frutas e cresça sem se morder.",
+      "icon": "assets/icons/games/cobrinha.svg",
+      "tileBg": "#D9F5E9",
+      "categories": [
+        "rapidinhos",
+        "classicos"
+      ],
+      "replacesEmoji": "🐍"
+    },
+    {
+      "slug": "campo-minado",
+      "name": "Campo Minado",
+      "desc": "Abra o campo sem explodir nenhuma mina.",
+      "icon": "assets/icons/games/campo-minado.svg",
+      "tileBg": "#E4DEF7",
+      "categories": [
+        "pensar",
+        "classicos"
+      ],
+      "replacesEmoji": "💣"
+    },
+    {
+      "slug": "sudoku",
+      "name": "Sudoku",
+      "desc": "Preencha a grade de 1 a 9. Quatro níveis.",
+      "icon": "assets/icons/games/sudoku.svg",
+      "tileBg": "#DFF1FD",
+      "categories": [
+        "pensar"
+      ],
+      "replacesEmoji": "🔢"
+    },
+    {
+      "slug": "dobra",
+      "name": "Dobra",
+      "desc": "Deslize e junte números iguais até 2048.",
+      "icon": "assets/icons/games/dobra.svg",
+      "tileBg": "#FFEFC4",
+      "categories": [
+        "rapidinhos",
+        "pensar"
+      ],
+      "replacesEmoji": "🧮"
+    },
+    {
+      "slug": "memoria",
+      "name": "Memória",
+      "desc": "Encontre todos os pares com o mínimo de jogadas.",
+      "icon": "assets/icons/games/memoria.svg",
+      "tileBg": "#E4DEF7",
+      "categories": [
+        "rapidinhos"
+      ],
+      "replacesEmoji": "🃏"
+    },
+    {
+      "slug": "forca",
+      "name": "Forca",
+      "desc": "Adivinhe a palavra antes de completar o boneco.",
+      "icon": "assets/icons/games/forca.svg",
+      "tileBg": "#FFE0D6",
+      "categories": [
+        "rapidinhos",
+        "classicos"
+      ],
+      "replacesEmoji": "🔤"
+    },
+    {
+      "slug": "lig-4",
+      "name": "Lig 4",
+      "desc": "Alinhe 4 peças contra o computador ou um amigo.",
+      "icon": "assets/icons/games/lig-4.svg",
+      "tileBg": "#DFF1FD",
+      "categories": [
+        "dois",
+        "classicos"
+      ],
+      "replacesEmoji": "🟡"
+    },
+    {
+      "slug": "paciencia",
+      "name": "Paciência",
+      "desc": "O clássico de cartas. Toque numa carta para movê-la.",
+      "icon": "assets/icons/games/paciencia.svg",
+      "tileBg": "#D9F5E9",
+      "categories": [
+        "classicos",
+        "pensar"
+      ],
+      "replacesEmoji": "♠️"
+    },
+    {
+      "slug": "deslizante",
+      "name": "Deslizante",
+      "desc": "Deslize as peças até ordenar os números.",
+      "icon": "assets/icons/games/deslizante.svg",
+      "tileBg": "#FFEFC4",
+      "categories": [
+        "pensar",
+        "rapidinhos"
+      ],
+      "replacesEmoji": "🧩"
+    },
+    {
+      "slug": "xadrez",
+      "name": "Xadrez",
+      "desc": "Contra o computador (3 níveis) ou com um amigo.",
+      "icon": "assets/icons/games/xadrez.svg",
+      "tileBg": "#F3E3C8",
+      "categories": [
+        "pensar",
+        "dois",
+        "classicos"
+      ],
+      "replacesEmoji": "♟️"
+    },
+    {
+      "slug": "damas",
+      "name": "Damas",
+      "desc": "Regras brasileiras, contra o computador ou um amigo.",
+      "icon": "assets/icons/games/damas.svg",
+      "tileBg": "#FFE0D6",
+      "categories": [
+        "dois",
+        "classicos"
+      ],
+      "replacesEmoji": "⚪"
+    },
+    {
+      "slug": "masmorra",
+      "name": "Masmorra",
+      "desc": "Roguelike em pixel art: 3 classes, 10 andares e um chefe.",
+      "icon": "assets/icons/games/masmorra.svg",
+      "tileBg": "#E4DEF7",
+      "categories": [
+        "pensar"
+      ],
+      "replacesEmoji": "🗡️"
+    },
+    {
+      "slug": "blocos",
+      "name": "Blocos",
+      "desc": "Encaixe as peças que caem e complete linhas.",
+      "icon": "assets/icons/games/blocos.svg",
+      "tileBg": "#DFF1FD",
+      "categories": [
+        "rapidinhos",
+        "classicos"
+      ],
+      "replacesEmoji": "🧱"
+    },
+    {
+      "slug": "caca-palavras",
+      "name": "Caça-palavras",
+      "desc": "Ache as palavras escondidas. Vários temas.",
+      "icon": "assets/icons/games/caca-palavras.svg",
+      "tileBg": "#FFE0F0",
+      "categories": [
+        "pensar",
+        "rapidinhos"
+      ],
+      "replacesEmoji": "🔍"
+    },
+    {
+      "slug": "pixel",
+      "name": "Pixel",
+      "desc": "Pinte pela lógica dos números e revele desenhos.",
+      "icon": "assets/icons/games/pixel.svg",
+      "tileBg": "#FFE0F0",
+      "categories": [
+        "pensar"
+      ],
+      "replacesEmoji": "🖼️"
+    },
+    {
+      "slug": "saltos",
+      "name": "Saltos",
+      "desc": "Plataforma em pixel art: pule, pegue moedas, chegue à bandeira.",
+      "icon": "assets/icons/games/saltos.svg",
+      "tileBg": "#FFEFC4",
+      "categories": [
+        "rapidinhos"
+      ],
+      "replacesEmoji": "🦊"
+    },
+    {
+      "slug": "defesa",
+      "name": "Defesa",
+      "desc": "Construa torres e segure 20 ondas de monstros.",
+      "icon": "assets/icons/games/defesa.svg",
+      "tileBg": "#DFF1FD",
+      "categories": [
+        "pensar"
+      ],
+      "replacesEmoji": "🏰"
+    }
+  ]
+}

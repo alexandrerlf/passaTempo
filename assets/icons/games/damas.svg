@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img"><title>Damas</title><circle cx="40" cy="40" r="17" fill="#2E2440"/>
+    <circle cx="40" cy="40" r="10.5" fill="none" stroke="#FFFDF8" stroke-width="3.5" opacity=".65"/>
+    <circle cx="24" cy="24" r="17" fill="#FF6B4A" stroke="#2E2440" stroke-width="4"/>
+    <circle cx="24" cy="24" r="10.5" fill="none" stroke="#FFFDF8" stroke-width="3.5"/>
+    <path d="M19 24 l3.5 -4 2.5 3 2.5 -3 3.5 4 -1.2 5 h-9.6 Z" fill="#FFFDF8"/></svg>

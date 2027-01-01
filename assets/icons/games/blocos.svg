@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img"><title>Blocos</title><g stroke="#2E2440" stroke-width="4">
+      <rect x="8" y="34" width="20" height="20" rx="5" fill="#22B98A"/>
+      <rect x="30" y="34" width="20" height="20" rx="5" fill="#3E9BE9"/>
+      <rect x="30" y="12" width="20" height="20" rx="5" fill="#FFB627"/>
+      <rect x="8" y="12" width="20" height="20" rx="5" fill="#F272B5" opacity=".35"/>
+    </g>
+    <circle cx="18" cy="44" r="3" fill="#FFFDF8"/><circle cx="40" cy="44" r="3" fill="#FFFDF8"/><circle cx="40" cy="22" r="3" fill="#FFFDF8"/></svg>
